@@ -15,6 +15,16 @@ import { CommunityEcosystem, CommunityViewMode } from './components/CommunityEco
 import { ImmersionPage } from './components/ImmersionPage';
 import { Footer } from './components/Footer';
 import {
+  COMMITTEE_MEMBERS,
+  GALLERY_ITEMS,
+  HERO_CONTENT,
+  INITIATIVES_LIST,
+} from './content/siteContent';
+import {
+  DELHI_FEATURED_MONUMENTS,
+  IMMERSION_HERO,
+} from './content/immersionContent';
+import {
   isStageSoundEnabled,
   playStageChime,
   setStageSoundEnabled,
@@ -129,6 +139,38 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Preload Core Committee portraits, hero slides, initiatives, gallery, and immersion images immediately after mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const urls = Array.from(
+      new Set(
+        [
+          ...HERO_CONTENT.hologramSlides.map((s) => s.image),
+          ...COMMITTEE_MEMBERS.map((m) => m.image),
+          ...INITIATIVES_LIST.map((i) => i.image),
+          ...GALLERY_ITEMS.filter((g) => g.type === 'image').map((g) => g.src),
+          ...IMMERSION_HERO.photos.map((g) => g.src),
+          ...DELHI_FEATURED_MONUMENTS.map((d) => d.img),
+        ].filter((src): src is string => typeof src === 'string' && src.length > 0)
+      )
+    );
+
+    const preloaded: HTMLImageElement[] = [];
+    const timer = window.setTimeout(() => {
+      urls.forEach((src) => {
+        const img = new window.Image();
+        img.decoding = 'async';
+        img.src = src;
+        preloaded.push(img);
+      });
+    }, 0);
+
+    return () => {
+      window.clearTimeout(timer);
+      preloaded.length = 0;
+    };
   }, []);
 
   const handleSelectSection = useCallback((id: WorkspaceSectionId, hash?: string) => {

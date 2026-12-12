@@ -692,12 +692,21 @@ export const HeroParticleStage: React.FC<HeroParticleStageProps> = ({
           {/* Right Column: Hologram Visual Showcase Card */}
           <div className="lg:col-span-5">
             <div className="relative flex h-full min-h-[340px] flex-col justify-between overflow-hidden rounded-3xl border border-slate-900/10 bg-[#0B0C10] text-white shadow-2xl dark:border-[#D4AF37]/25">
-              <img
-                src={currentSlide.image}
-                alt={currentSlide.question}
-                referrerPolicy="no-referrer"
-                className="absolute inset-0 h-full w-full object-cover opacity-75 transition-opacity duration-500"
-              />
+              {HERO_CONTENT.hologramSlides.map((slide, idx) => (
+                <img
+                  key={slide.image}
+                  src={slide.image}
+                  alt={slide.question}
+                  loading="eager"
+                  decoding={idx === 0 ? 'sync' : 'async'}
+                  fetchPriority={idx === 0 ? 'high' : 'low'}
+                  referrerPolicy="no-referrer"
+                  aria-hidden={idx !== activeSlideIdx}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+                    idx === activeSlideIdx ? 'opacity-75' : 'pointer-events-none opacity-0'
+                  }`}
+                />
+              ))}
               <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/50 to-transparent" />
 
               <div className="relative z-10 flex items-center justify-between p-5">

@@ -437,7 +437,7 @@ Provide practical, uplifting, concrete coaching focused on Hook (0-5s), Core Poi
     });
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir, { index: false }));
+    app.use(express.static(distDir, { index: false, maxAge: '7d' }));
 
     app.use((req, res) => {
       const template = fs.readFileSync(path.resolve(distDir, 'index.html'), 'utf-8');

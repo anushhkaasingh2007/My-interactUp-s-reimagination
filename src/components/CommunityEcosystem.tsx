@@ -641,7 +641,7 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                       <img
                         src={item.src}
                         alt={item.title}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -956,7 +956,7 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                       <img
                         src={member.image}
                         alt={`${member.name} — ${member.desc}`}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                         referrerPolicy="no-referrer"
                         className="h-16 w-16 shrink-0 rounded-2xl object-cover bg-slate-100 dark:bg-[#12141C]"

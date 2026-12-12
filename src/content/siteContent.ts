@@ -110,22 +110,22 @@ export const HERO_CONTENT = {
     {
       question: 'Do you want to make friends?',
       sub: 'Connect with genuine, supportive student builders in curated wellness circles.',
-      image: '/assets/images/hologram_friends.png',
+      image: '/assets/images/hologram_friends.webp',
     },
     {
       question: 'Want to improve public speaking?',
       sub: "Crush stage anxiety and speaking fear in Mrs. Shweta Shukla's small-group fluency sessions.",
-      image: '/assets/images/hologram_speaking.png',
+      image: '/assets/images/hologram_speaking.webp',
     },
     {
       question: 'Ready to eliminate stage fear?',
       sub: 'Join our weekend active debates, impromptu games, and certified showcases.',
-      image: '/assets/images/hologram_stage.png',
+      image: '/assets/images/hologram_stage.webp',
     },
     {
       question: 'Looking for organic networking?',
       sub: 'Exchange referrals, operations skills, and build zero-ego career alliances.',
-      image: '/assets/images/hologram_networking.png',
+      image: '/assets/images/hologram_networking.webp',
     },
   ],
 };
@@ -575,7 +575,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'inspire_agam',
     type: 'image',
-    src: '/assets/gallery/inspire_agam.png',
+    src: '/assets/gallery/inspire_agam.webp',
     category: 'talks',
     tag: 'Leader Talks',
     title: 'Inspire Talk: Agam Agarwal',
@@ -584,7 +584,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'inspire_rajeev',
     type: 'image',
-    src: '/assets/gallery/inspire_rajeev.png',
+    src: '/assets/gallery/inspire_rajeev.webp',
     category: 'talks',
     tag: 'Leader Talks',
     title: 'Inspire Talk: Rajeev Tiwari',
@@ -593,7 +593,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'cfa_talk',
     type: 'image',
-    src: '/assets/gallery/cfa_talk.png',
+    src: '/assets/gallery/cfa_talk.webp',
     category: 'talks',
     tag: 'Leader Talks',
     title: 'Leader Talk: CA & CFA Elite',
@@ -602,7 +602,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'volvo_talk',
     type: 'image',
-    src: '/assets/gallery/volvo_talk.png',
+    src: '/assets/gallery/volvo_talk.webp',
     category: 'talks',
     tag: 'Leader Talks',
     title: 'Leader Talk: HR Lead, Volvo India',
@@ -611,7 +611,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'paytm_talk',
     type: 'image',
-    src: '/assets/gallery/paytm_talk.png',
+    src: '/assets/gallery/paytm_talk.webp',
     category: 'talks',
     tag: 'Leader Talks',
     title: 'Leader Talk: VP, Paytm',
@@ -620,7 +620,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'darpan_talk',
     type: 'image',
-    src: '/assets/gallery/darpan_talk.png',
+    src: '/assets/gallery/darpan_talk.webp',
     category: 'talks',
     tag: 'Leader Talks',
     title: 'Leader Talk: Darpan Vashishtha',
@@ -629,7 +629,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'bain_talk',
     type: 'image',
-    src: '/assets/gallery/bain_talk.png',
+    src: '/assets/gallery/bain_talk.webp',
     category: 'talks',
     tag: 'Leader Talks',
     title: 'Leader Talk: VP, Bain & Company',
@@ -638,7 +638,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'speaking_battle_intense',
     type: 'image',
-    src: '/assets/gallery/speaking_battle_intense.png',
+    src: '/assets/gallery/speaking_battle_intense.webp',
     category: 'battles',
     tag: 'Debates & Battles',
     title: 'Intense Speaking Battle',
@@ -647,7 +647,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'speaking_battle',
     type: 'image',
-    src: '/assets/gallery/speaking_battle.png',
+    src: '/assets/gallery/speaking_battle.webp',
     category: 'battles',
     tag: 'Debates & Battles',
     title: 'Weekly Speaking Battle',
@@ -656,7 +656,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'orators_arena',
     type: 'image',
-    src: '/assets/gallery/orators_arena.png',
+    src: '/assets/gallery/orators_arena.webp',
     category: 'battles',
     tag: 'Debates & Battles',
     title: "The Orator's Arena Tournament",
@@ -665,7 +665,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'turncoat',
     type: 'image',
-    src: '/assets/gallery/turncoat.png',
+    src: '/assets/gallery/turncoat.webp',
     category: 'battles',
     tag: 'Debates & Battles',
     title: 'Turncoat Debate Challenge',
@@ -674,7 +674,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'hustle_market',
     type: 'image',
-    src: '/assets/gallery/hustle_market.png',
+    src: '/assets/gallery/hustle_market.webp',
     category: 'workshops',
     tag: 'Workshops & Meetups',
     title: 'Hustle & Market Masterclass',
@@ -683,7 +683,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'cv_review',
     type: 'image',
-    src: '/assets/gallery/cv_review.png',
+    src: '/assets/gallery/cv_review.webp',
     category: 'workshops',
     tag: 'Workshops & Meetups',
     title: 'CV Review & Mock Interviews',
@@ -692,7 +692,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'meetup_bangalore',
     type: 'image',
-    src: '/assets/gallery/meetup_bangalore.png',
+    src: '/assets/gallery/meetup_bangalore.webp',
     category: 'workshops',
     tag: 'Workshops & Meetups',
     title: 'Professional Meetup Bangalore',
@@ -701,7 +701,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'startup_scaleup',
     type: 'image',
-    src: '/assets/gallery/startup_scaleup.png',
+    src: '/assets/gallery/startup_scaleup.webp',
     category: 'workshops',
     tag: 'Workshops & Meetups',
     title: 'StartUp to ScaleUp: Satya Mehta',
@@ -752,7 +752,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     tenure: 'Tenure 2026 - 2027',
     desc: 'President',
     trait: 'Compassionate guide | Turning ideas into actions!',
-    image: '/assets/images/committee/megha.png',
+    image: '/assets/images/committee/megha.webp',
   },
   {
     id: 'comm-nayna',
@@ -760,7 +760,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     tenure: 'Tenure 2026 - 2027',
     desc: 'General Secretary',
     trait: 'Stoic | Levelheaded optimistic voice | Resolute leader',
-    image: '/assets/images/committee/nayna.png',
+    image: '/assets/images/committee/nayna.webp',
   },
   {
     id: 'comm-farahan',
@@ -768,7 +768,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     tenure: 'Tenure 2026 - 2027',
     desc: 'Core Member',
     trait: 'Curious Initiator | Vocal Visionary',
-    image: '/assets/images/committee/farahan.png',
+    image: '/assets/images/committee/farahan.webp',
   },
   {
     id: 'comm-nishita',
@@ -776,7 +776,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     tenure: 'Tenure 2026 - 2027',
     desc: 'Core Member',
     trait: 'Driven Dreamer | Articulate Organizer',
-    image: '/assets/images/committee/nishita.png',
+    image: '/assets/images/committee/nishita.webp',
   },
   {
     id: 'comm-indhuja',
@@ -784,7 +784,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     tenure: 'Tenure 2026 - 2027',
     desc: 'Core Member',
     trait: 'Dynamic Explorer | Tech Catalyst',
-    image: '/assets/images/committee/indhuja.png',
+    image: '/assets/images/committee/indhuja.webp',
   },
   {
     id: 'comm-deven',
@@ -792,7 +792,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     tenure: 'Tenure 2026 - 2027',
     desc: 'Core Member',
     trait: 'Resourceful Strategist | Inspiring Collaborator',
-    image: '/assets/images/committee/deven.png',
+    image: '/assets/images/committee/deven.webp',
   },
   {
     id: 'comm-sai',
@@ -800,7 +800,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     tenure: 'Tenure 2026 - 2027',
     desc: 'Core Member',
     trait: 'Meticulous Planner | Operational Anchor',
-    image: '/assets/images/committee/sai.png',
+    image: '/assets/images/committee/sai.webp',
   },
   {
     id: 'comm-ananya',
@@ -808,7 +808,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     tenure: 'Tenure 2026 - 2027',
     desc: 'Core Member',
     trait: 'Eloquent Communicator | Community Builder',
-    image: '/assets/images/committee/ananya.png',
+    image: '/assets/images/committee/ananya.webp',
   },
   {
     id: 'comm-somyaditya',
@@ -816,7 +816,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     tenure: 'Tenure 2026 - 2027',
     desc: 'Core Member',
     trait: 'Proactive Networker | Growth Catalyst',
-    image: '/assets/images/committee/somyaditya.png',
+    image: '/assets/images/committee/somyaditya.webp',
   },
   {
     id: 'comm-vedika',
@@ -824,7 +824,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     tenure: 'Tenure 2026 - 2027',
     desc: 'Core Member',
     trait: 'Empathetic Mentor | Creative Thinker',
-    image: '/assets/images/committee/vedika.png',
+    image: '/assets/images/committee/vedika.webp',
   },
   {
     id: 'comm-ankur',
@@ -856,7 +856,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     tenure: 'Tenure 2026 - 2027',
     desc: 'Core Member',
     trait: 'Energetic | People-oriented | Cultivated mind',
-    image: '/assets/images/committee/nikhil.png',
+    image: '/assets/images/committee/nikhil.webp',
   },
 ];
 
