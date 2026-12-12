@@ -1,0 +1,125 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Syne', system-ui, sans-serif;
+    --font-editorial: 'Instrument Serif', Georgia, serif;
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html {
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font-body);
+    overflow-x: clip;
+    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-editorial {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.accent-gradient-text {
+  background: linear-gradient(125deg, #FFF3C4 0%, #F5D061 48%, #D4AF37 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html:not(.dark) .accent-gradient-text {
+  background: linear-gradient(125deg, #9A3412 0%, #B45309 48%, #78350F 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.accent-gradient-bg {
+  background: linear-gradient(125deg, #FCE38A 0%, #E7B83C 55%, #C69214 100%);
+}
+
+.stage-spotlight-bg {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -8%, rgba(212, 175, 55, 0.14), transparent 70%),
+    radial-gradient(circle at 85% 20%, rgba(253, 230, 138, 0.06), transparent 45%);
+}
+
+html:not(.dark) .stage-spotlight-bg {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -8%, rgba(217, 119, 6, 0.09), transparent 70%);
+}
+
+.obsidian-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(212, 175, 55, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+html:not(.dark) .obsidian-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.gold-hairline {
+  border-color: rgba(212, 175, 55, 0.22);
+}
+
+@keyframes sectionEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-section-in {
+  animation: sectionEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes routeArcFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.route-arc-flow {
+  animation: routeArcFlow 2.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-section-in,
+  .route-arc-flow {
+    animation: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
