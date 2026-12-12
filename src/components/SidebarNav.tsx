@@ -89,15 +89,20 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     <aside
       aria-label="InteractUp Workspace Navigation"
       className={`sticky top-0 z-30 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-slate-900/10 bg-[#FAF8F4] transition-[width] duration-200 dark:border-[#D4AF37]/15 dark:bg-[#050507] lg:flex ${
-        collapsed ? 'w-[78px]' : 'w-[264px]'
+        collapsed ? 'w-[78px]' : 'w-[280px]'
       }`}
     >
       {/* Top Brand + Collapse */}
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-900/10 px-4 dark:border-[#D4AF37]/15">
+      <div
+        className={`flex h-16 shrink-0 items-center border-b border-slate-900/10 dark:border-[#D4AF37]/15 ${
+          collapsed ? 'justify-center px-2' : 'justify-between gap-2 px-3.5'
+        }`}
+      >
         <button
           type="button"
           onClick={() => onSelectSection('home')}
-          className="flex min-h-[44px] items-center gap-2.5 overflow-hidden rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+          aria-label="InteractUp Home Lounge"
+          className="flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
         >
           <img
             src="/assets/images/logo.png"
@@ -106,21 +111,37 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             referrerPolicy="no-referrer"
           />
           {!collapsed && (
-            <span className="font-display text-base font-extrabold tracking-tight text-slate-950 whitespace-nowrap dark:text-white">
+            <span className="font-display text-[15px] font-extrabold tracking-normal text-slate-950 whitespace-nowrap dark:text-white">
               INTERACT<span className="accent-gradient-text">UP</span>
             </span>
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={onToggleCollapse}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-900/5 hover:text-slate-950 dark:text-stone-400 dark:hover:bg-[#D4AF37]/10 dark:hover:text-[#F5D061]"
-        >
-          {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
-        </button>
+        {!collapsed && (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label="Collapse sidebar"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-900/5 hover:text-slate-950 dark:text-stone-400 dark:hover:bg-[#D4AF37]/10 dark:hover:text-[#F5D061]"
+          >
+            <PanelLeftClose className="h-4 w-4" />
+          </button>
+        )}
       </div>
+
+      {collapsed && (
+        <div className="flex shrink-0 justify-center pt-2">
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-900/5 hover:text-slate-950 dark:text-stone-400 dark:hover:bg-[#D4AF37]/10 dark:hover:text-[#F5D061]"
+          >
+            <PanelLeftOpen className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       {/* Scrollable Section List (automatically fills available vertical space) */}
       <nav aria-label="Section Switcher" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2.5 py-2.5">

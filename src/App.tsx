@@ -196,7 +196,7 @@ export default function App() {
 
         {activeSection === 'home' && <VoiceWaveSpine voiceEnergy={voiceEnergy} />}
 
-        <main id="main-content" key={activeSection} className="animate-section-in flex-1">
+        <main id="main-content" key={activeSection} className="animate-section-in min-w-0 flex-1 overflow-x-clip">
           {activeSection === 'home' && (
             <>
               <HeroParticleStage

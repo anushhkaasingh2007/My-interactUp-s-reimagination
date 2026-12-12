@@ -51,6 +51,13 @@ html:not(.dark) .accent-gradient-text {
   color: transparent;
 }
 
+.font-editorial.accent-gradient-text {
+  padding-inline: 0.05em 0.16em;
+  margin-inline: -0.05em -0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 .accent-gradient-bg {
   background: linear-gradient(125deg, #FCE38A 0%, #E7B83C 55%, #C69214 100%);
 }

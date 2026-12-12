@@ -838,7 +838,7 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
             <p className="text-xs font-semibold tracking-wider text-amber-800 dark:text-[#F5D061]">
               LIVE HUB CONSOLE
             </p>
-            <h1 className="mt-1.5 font-display text-3xl font-extrabold text-slate-950 dark:text-white sm:text-4xl">
+            <h1 className="mt-1.5 font-display text-[1.45rem] leading-[1.15] font-extrabold text-slate-950 break-words dark:text-white sm:text-4xl">
               ANNOUNCEMENTS &amp; NEWSLETTERS
             </h1>
             <p className="mt-2 text-base text-slate-600 dark:text-stone-300">
@@ -890,7 +890,7 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                 <p className="text-xs font-semibold tracking-wider text-amber-800 dark:text-[#F5D061]">
                   LEADERSHIP &amp; GOVERNANCE · Tenure 2026 - 2027
                 </p>
-                <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
+                <h1 className="mt-2 font-display text-[1.6rem] leading-[1.12] font-extrabold tracking-tight text-slate-950 break-words dark:text-white sm:text-4xl">
                   NATIONAL CORE COMMITTEE MEMBERS
                 </h1>
                 <p className="mt-2 text-base text-slate-600 dark:text-stone-300">
@@ -1230,7 +1230,7 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
             <p className="text-xs font-semibold tracking-wider text-amber-800 dark:text-[#F5D061]">
               ALL 9 OPEN FORMS &amp; CHANNELS
             </p>
-            <h1 className="mt-1.5 font-display text-3xl font-extrabold text-slate-950 dark:text-white sm:text-4xl">
+            <h1 className="mt-1.5 font-display text-[1.5rem] leading-[1.15] font-extrabold text-slate-950 break-words dark:text-white sm:text-4xl">
               CENTRALIZED APPLICATION PORTAL
             </h1>
             <p className="mt-2 text-base text-slate-600 dark:text-stone-300">

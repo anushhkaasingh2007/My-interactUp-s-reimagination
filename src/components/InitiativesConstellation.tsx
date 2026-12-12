@@ -54,7 +54,7 @@ export const InitiativesConstellation: React.FC = () => {
           <p className="text-xs font-semibold tracking-wider text-amber-800 dark:text-[#F5D061]">
             13+ Specialized Ecosystems
           </p>
-          <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-950 text-balance dark:text-white sm:text-4xl">
+          <h2 className="mt-2 font-display text-[1.625rem] leading-[1.12] font-extrabold tracking-tight text-slate-950 text-balance dark:text-white sm:text-4xl">
             EVERYTHING UNDER ONE{' '}
             <span className="font-editorial font-normal italic accent-gradient-text text-[1.15em]">
               ROOF
@@ -84,7 +84,7 @@ export const InitiativesConstellation: React.FC = () => {
           </div>
 
           <div className="mt-4 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-8">
+            <div className="min-w-0 lg:col-span-8">
               <svg
                 viewBox="-15 0 1030 300"
                 className="h-auto w-full"
@@ -158,7 +158,7 @@ export const InitiativesConstellation: React.FC = () => {
               </svg>
             </div>
 
-            <div className="rounded-2xl border border-[#D4AF37]/25 bg-[#0B0C10] p-5 lg:col-span-4">
+            <div className="min-w-0 rounded-2xl border border-[#D4AF37]/25 bg-[#0B0C10] p-5 lg:col-span-4">
               <div className="text-xs font-medium text-[#F5D061]">
                 {activeStar.categoryLabel} · {activeStar.duration || 'Active'}
               </div>
