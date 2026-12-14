@@ -1,6 +1,6 @@
 import { FAQ_ITEMS } from './siteContent.ts';
 
-export type AppRoute = '/' | '/immersion' | '/immersion.html' | '/booth';
+export type AppRoute = '/' | '/initiatives' | '/partners' | '/immersion' | '/immersion.html' | '/booth';
 
 export interface RouteSeoMeta {
   title: string;
@@ -13,9 +13,23 @@ export const ROUTE_SEO_CONFIG: Record<AppRoute, RouteSeoMeta> = {
   '/': {
     title: 'InteractUp — Free Global Public Speaking, Debate & Leadership Community',
     description:
-      'Free global public speaking & leadership community. Overcome stage fear, practice impromptu speaking and live debates online, and grow with 6,000+ speakers worldwide.',
+      'Free global public speaking & leadership community. Overcome stage fear, practice impromptu speaking and live debates online, explore brand & college partnerships, and grow with 6,000+ members.',
     canonicalPath: '/',
     breadcrumbName: 'Home',
+  },
+  '/initiatives': {
+    title: 'Initiatives & Achievements | InteractUp',
+    description:
+      'Explore all 13 InteractUp initiatives, chronological 2026 events and summits, winners, delegations, and official event archive posters.',
+    canonicalPath: '/initiatives',
+    breadcrumbName: 'Initiatives & Achievements',
+  },
+  '/partners': {
+    title: 'Partner with Us — Brands & Colleges | InteractUp',
+    description:
+      'Partner with InteractUp for pan-India field audits, market research, campus activations, managed competitions, or official college chapter & immersion collaborations.',
+    canonicalPath: '/partners',
+    breadcrumbName: 'Partner with Us',
   },
   '/immersion': {
     title: 'InteractUp — University Immersion Program | New Delhi',
@@ -34,7 +48,7 @@ export const ROUTE_SEO_CONFIG: Record<AppRoute, RouteSeoMeta> = {
   '/booth': {
     title: '30-Second Speaker Booth & Voiceprint Studio | InteractUp',
     description:
-      'Practice impromptu public speaking free online with real-time speech pacing, filler-word tracking, stage confidence diagnostics, and on-device Voiceprint artwork.',
+      'Practice impromptu public speaking free online with real-time speech pacing, filler-word tracking, stage diagnostics, and on-device Voiceprint export.',
     canonicalPath: '/booth',
     breadcrumbName: '30-Second Speaker Booth',
   },
@@ -42,6 +56,8 @@ export const ROUTE_SEO_CONFIG: Record<AppRoute, RouteSeoMeta> = {
 
 export function normalizeRoute(pathname: string): AppRoute {
   const clean = pathname.split('?')[0].replace(/\/+$/, '') || '/';
+  if (clean === '/initiatives') return '/initiatives';
+  if (clean === '/partners') return '/partners';
   if (clean === '/immersion.html') return '/immersion.html';
   if (clean === '/immersion') return '/immersion';
   if (clean === '/booth') return '/booth';

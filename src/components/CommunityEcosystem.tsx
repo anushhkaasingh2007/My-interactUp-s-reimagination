@@ -6,14 +6,19 @@ import {
   Award,
   Brain,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   FolderOpen,
+  Handshake,
   Images,
+  Layers,
   Megaphone,
   Play,
   Rocket,
   Users,
   X,
+  ZoomIn,
 } from 'lucide-react';
 import {
   ACTIVE_COMPETITIONS,
@@ -31,6 +36,10 @@ import {
   STATS_BAR,
   WORK_PROMISE,
 } from '../content/siteContent';
+import {
+  ATTACHED_MEDIA_GALLERY,
+  AttachedMediaGalleryItem,
+} from '../content/knowledgeBase';
 import { WorkspaceSectionId } from './SidebarNav';
 
 export type CommunityViewMode =
@@ -56,39 +65,51 @@ const STUDIO_SHORTCUTS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   {
+    id: 'initiatives',
+    title: 'Initiatives & Achievements',
+    desc: 'All 13 programs, chronological 2026 events, and enhanced event archive posters.',
+    icon: Layers,
+  },
+  {
+    id: 'partners',
+    title: 'Partner with Us',
+    desc: 'Structured collaboration tracks for corporate brands and college campuses.',
+    icon: Handshake,
+  },
+  {
     id: 'booth',
     title: '30-Second Speaker Booth',
-    desc: 'Impromptu speaking practice, pace & filler diagnostics + Voiceprint artwork.',
+    desc: 'Impromptu speaking practice, pace & filler diagnostics + Voiceprint card.',
     icon: Compass,
   },
   {
     id: 'streak',
-    title: 'Streak Arena & LinkedIn',
-    desc: 'Progress-saving Streak Rewards Ladder and copywriter portfolio builder.',
+    title: 'Streak & Portfolio Builder',
+    desc: 'Certificate streak simulator and LinkedIn milestone post generator.',
     icon: Award,
   },
   {
     id: 'matchmaker',
     title: 'Circle Matchmaker',
-    desc: '3-question personalized quiz to match your profile to the right circle.',
+    desc: '3-question personalized tool to match your goals to the right group.',
     icon: Compass,
   },
   {
     id: 'gallery',
-    title: 'The Live Experience Gallery',
-    desc: 'Masterclasses, debate battles, event reels, and offline networking chapters.',
+    title: 'Media & Live Archive',
+    desc: 'Leader talks, debate battles, event reels, and 2026 event posters.',
     icon: Images,
   },
   {
     id: 'announcements',
-    title: 'Announcements & Newsletters',
-    desc: 'Live community milestones, debate schedules, and open workshop slots.',
+    title: 'Verified Updates',
+    desc: 'Documented community events, debate rounds, and open sessions.',
     icon: Megaphone,
   },
   {
     id: 'committee',
     title: 'National Core Committee',
-    desc: 'Meet Tenure 2026–2027 student leaders, view privileges, or volunteer.',
+    desc: 'Meet Tenure 2026–2027 student leaders, view charter, or volunteer.',
     icon: Users,
   },
   {
@@ -96,18 +117,6 @@ const STUDIO_SHORTCUTS: {
     title: 'Startup Launchpad',
     desc: 'MVP testing, co-founder matchmaking, and weekend venture pitching.',
     icon: Rocket,
-  },
-  {
-    id: 'nutrients',
-    title: 'Mind Nutrients Hub',
-    desc: 'Weekly peer-learning circles on AI workflows, policy, finance & strategy.',
-    icon: Brain,
-  },
-  {
-    id: 'impact',
-    title: 'National Impact & Proof',
-    desc: 'Metrics, 4 institutional pillars, Hall of Fame & real student testimonials.',
-    icon: Award,
   },
   {
     id: 'portal',
@@ -128,6 +137,7 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
 
   const [galleryFilter, setGalleryFilter] = useState<'all' | GalleryItem['category']>('all');
   const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
+  const [posterLightbox, setPosterLightbox] = useState<AttachedMediaGalleryItem | null>(null);
 
   const [quizStep, setQuizStep] = useState<1 | 2 | 3 | 'results'>(1);
   const [quizAnswers, setQuizAnswers] = useState<{
@@ -144,19 +154,37 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
 
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
+  const posterIdx = posterLightbox
+    ? ATTACHED_MEDIA_GALLERY.findIndex((p) => p.id === posterLightbox.id)
+    : -1;
+
+  const stepPosterLightbox = (dir: -1 | 1) => {
+    if (posterIdx < 0) return;
+    const nextIdx =
+      (posterIdx + dir + ATTACHED_MEDIA_GALLERY.length) % ATTACHED_MEDIA_GALLERY.length;
+    setPosterLightbox(ATTACHED_MEDIA_GALLERY[nextIdx]);
+  };
+
   useEffect(() => {
-    if (!impactOpen && !allEventsOpen && !lightboxItem && !volunteerModalOpen) return;
+    if (!impactOpen && !allEventsOpen && !lightboxItem && !volunteerModalOpen && !posterLightbox) {
+      return;
+    }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setImpactOpen(false);
         setAllEventsOpen(false);
         setLightboxItem(null);
         setVolunteerModalOpen(false);
+        setPosterLightbox(null);
+      } else if (posterLightbox && e.key === 'ArrowLeft') {
+        stepPosterLightbox(-1);
+      } else if (posterLightbox && e.key === 'ArrowRight') {
+        stepPosterLightbox(1);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [impactOpen, allEventsOpen, lightboxItem, volunteerModalOpen]);
+  }, [impactOpen, allEventsOpen, lightboxItem, volunteerModalOpen, posterLightbox, posterIdx]);
 
   const activeComp = ACTIVE_COMPETITIONS[compIdx];
 
@@ -207,68 +235,134 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
     <button
       type="button"
       onClick={() => onSelectSection('home')}
-      className="mb-6 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-950 dark:text-stone-400 dark:hover:text-[#F5D061]"
+      className="mb-6 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-700"
     >
       <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-      <span>Back to Home Lounge</span>
+      <span>Back to Overview</span>
     </button>
+  );
+
+  const renderEnhancedPostersGrid = (compactHeader = false) => (
+    <section
+      id="event-posters-showcase"
+      className="border-b border-slate-200 bg-white py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+              Documented 2026 Events &amp; Winners
+            </p>
+            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              {compactHeader
+                ? 'Official 2026 Event Highlights & Archive Posters'
+                : `2026 Event Posters, Winners & Delegations (${ATTACHED_MEDIA_GALLERY.length})`}
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-slate-600">
+              Full, uncropped archive of InteractUp&apos;s documented championships, international
+              summit delegations, judges, and speakers—click any poster to inspect in full detail.
+            </p>
+          </div>
+          {compactHeader && (
+            <button
+              type="button"
+              onClick={() => onSelectSection('initiatives')}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-[#0F2942] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#163A5C]"
+            >
+              <span>Open Full 2026 Timeline &amp; Initiatives</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {ATTACHED_MEDIA_GALLERY.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setPosterLightbox(item)}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 text-left shadow-xs transition-all hover:border-blue-600 hover:shadow-md"
+            >
+              <div className="relative flex h-72 w-full items-center justify-center overflow-hidden bg-slate-100 p-2.5 sm:h-80">
+                <img
+                  src={item.src}
+                  alt={item.alt}
+                  loading="eager"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full rounded object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+                <span className="absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white/95 text-slate-600 group-hover:border-blue-600 group-hover:text-blue-700">
+                  <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </div>
+              <div className="border-t border-slate-200 bg-white p-3.5">
+                <div className="text-[11px] font-semibold text-blue-700">
+                  {item.displayDate} · {item.category}
+                </div>
+                <div className="mt-1 line-clamp-2 text-xs font-bold leading-snug text-slate-900">
+                  {item.caption}
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 
   return (
     <>
-      {/* HOME TAIL VIEW: Competitions, Promise, Stats, Campus Collabs, Dedicated Studio Directory, FAQ */}
+      {/* HOME TAIL VIEW: Documented 2026 Event Gallery, Competitions, Promise, Stats, Campus Collabs, Directory, FAQ */}
       {view === 'home-tail' && (
         <>
-          <section className="border-b border-slate-900/10 bg-[#F3EFE6] py-16 dark:border-[#D4AF37]/15 dark:bg-[#08090D] sm:py-20">
+          {renderEnhancedPostersGrid(true)}
+
+          <section className="border-b border-slate-200 bg-slate-50 py-16 sm:py-20">
             <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
                 {/* Active Competitions Carousel */}
-                <div className="flex flex-col justify-between rounded-3xl border border-slate-900/10 bg-white p-6 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10] lg:col-span-5">
+                <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-5">
                   <div>
-                    <p className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
-                      Active Competitions
+                    <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                      Open Programs
                     </p>
-                    <h2 className="mt-1.5 font-display text-2xl font-extrabold text-slate-950 dark:text-white sm:text-3xl">
-                      DON&apos;T JUST WATCH.{' '}
-                      <span className="font-editorial font-normal italic accent-gradient-text text-[1.15em]">
-                        JUMP IN!
-                      </span>
+                    <h2 className="mt-1.5 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+                      Speaking &amp; Community Circles
                     </h2>
 
-                    <div className="mt-6 rounded-2xl border border-slate-900/10 bg-[#FAF8F4] p-5 dark:border-[#D4AF37]/15 dark:bg-[#12141C]">
-                      <div className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
+                    <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5">
+                      <div className="text-xs font-semibold text-blue-700">
                         {activeComp.badge}
                       </div>
-                      <h3 className="mt-1.5 font-display text-xl font-bold text-slate-950 dark:text-white">
+                      <h3 className="mt-1.5 text-lg font-bold text-slate-900">
                         {activeComp.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-stone-300">
+                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
                         {activeComp.desc}
                       </p>
                       <a
                         href={activeComp.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-[#050507] accent-gradient-bg"
+                        className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#163A5C]"
                       >
-                        <span>Apply Now &amp; Register</span>
+                        <span>Register via Official Channel</span>
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     </div>
                   </div>
 
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-900/10 pt-4 dark:border-[#D4AF37]/15">
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
                     <div className="flex items-center gap-1.5">
                       {ACTIVE_COMPETITIONS.map((c, idx) => (
                         <button
                           key={c.id}
                           type="button"
                           onClick={() => setCompIdx(idx)}
-                          aria-label={`Select competition ${idx + 1}: ${c.title}`}
+                          aria-label={`Select program ${idx + 1}: ${c.title}`}
                           className={`h-2.5 rounded-full transition-all ${
-                            idx === compIdx
-                              ? 'w-7 accent-gradient-bg'
-                              : 'w-2.5 bg-slate-300 dark:bg-stone-700'
+                            idx === compIdx ? 'w-7 bg-[#0F2942]' : 'w-2.5 bg-slate-300'
                           }`}
                         />
                       ))}
@@ -278,30 +372,30 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                       <button
                         type="button"
                         onClick={() => setImpactOpen(true)}
-                        className="min-h-[44px] rounded-xl border border-amber-700/30 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-500/10 dark:border-[#D4AF37]/30 dark:text-[#F5D061]"
+                        className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-600 hover:text-blue-700"
                       >
-                        Our Impact
+                        Our Mission
                       </button>
                       <button
                         type="button"
                         onClick={() => setAllEventsOpen(true)}
-                        className="min-h-[44px] rounded-xl border border-slate-900/15 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-900/5 dark:border-[#D4AF37]/20 dark:text-stone-200"
+                        className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-600 hover:text-blue-700"
                       >
-                        View All List
+                        View All
                       </button>
                     </div>
                   </div>
                 </div>
 
                 {/* Work Promise */}
-                <div className="rounded-3xl border border-slate-900/10 bg-white p-6 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10] lg:col-span-7">
-                  <p className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-7">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
                     {WORK_PROMISE.eyebrow}
                   </p>
-                  <h2 className="mt-1.5 font-display text-2xl font-extrabold text-slate-950 dark:text-white sm:text-3xl">
+                  <h2 className="mt-1.5 text-2xl font-extrabold text-slate-900 sm:text-3xl">
                     {WORK_PROMISE.title}
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-stone-300">
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
                     {WORK_PROMISE.subtitle}
                   </p>
 
@@ -309,20 +403,16 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                     {WORK_PROMISE.pillars.map((pillar) => (
                       <li
                         key={pillar.audience}
-                        className="rounded-2xl border border-slate-900/10 bg-[#FAF8F4] p-4 dark:border-[#D4AF37]/15 dark:bg-[#12141C]"
+                        className="rounded-xl border border-slate-200 bg-slate-50 p-4"
                       >
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="font-bold text-slate-950 dark:text-white">
-                            {pillar.audience}
-                          </span>
+                          <span className="font-bold text-slate-900">{pillar.audience}</span>
                           <span aria-hidden="true" className="text-slate-400">
                             ·
                           </span>
-                          <span className="font-semibold text-amber-800 dark:text-[#F5D061]">
-                            {pillar.headline}
-                          </span>
+                          <span className="font-semibold text-blue-700">{pillar.headline}</span>
                         </div>
-                        <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-stone-300">
+                        <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                           {pillar.detail}
                         </p>
                       </li>
@@ -331,20 +421,16 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                 </div>
               </div>
 
-              {/* Architectural Metrics Ledger (4x2 crisp hairline matrix) */}
-              <div className="mt-10 overflow-hidden rounded-3xl border border-slate-900/10 bg-slate-900/10 dark:border-[#D4AF37]/20 dark:bg-[#D4AF37]/15">
+              {/* Architectural Metrics Ledger */}
+              <div className="mt-10 overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
                 <div className="grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-4">
                   {STATS_BAR.map((stat) => (
-                    <div key={stat.label} className="bg-white p-5 dark:bg-[#0B0C10] sm:p-6">
-                      <div className="font-editorial text-3xl italic text-amber-800 dark:text-[#FDE68A]">
+                    <div key={stat.label} className="bg-white p-5 sm:p-6">
+                      <div className="font-mono-tabular text-2xl font-extrabold text-[#0F2942]">
                         {stat.value}
                       </div>
-                      <div className="mt-1 text-xs font-semibold text-slate-800 dark:text-stone-200">
-                        {stat.label}
-                      </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500 dark:text-stone-400">
-                        {stat.sub}
-                      </div>
+                      <div className="mt-1 text-xs font-semibold text-slate-900">{stat.label}</div>
+                      <div className="mt-0.5 text-[11px] text-slate-500">{stat.sub}</div>
                     </div>
                   ))}
                 </div>
@@ -355,55 +441,55 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
           {/* College & University Partnerships */}
           <section
             id="campus-collab"
-            className="border-b border-slate-900/10 bg-[#FAF8F4] py-16 dark:border-[#D4AF37]/15 dark:bg-[#050507] sm:py-20"
+            className="border-b border-slate-200 bg-white py-16 sm:py-20"
           >
             <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
                 <div className="flex flex-col justify-between lg:col-span-5">
                   <div>
-                    <p className="text-xs font-semibold tracking-wider text-amber-800 dark:text-[#F5D061]">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
                       College &amp; University Partnerships
                     </p>
-                    <h2 className="mt-2 font-display text-2xl font-extrabold text-slate-950 text-balance dark:text-white sm:text-3xl">
+                    <h2 className="mt-2 text-2xl font-extrabold text-slate-900 text-balance sm:text-3xl">
                       Launch an Official InteractUp College Chapter on Your Campus
                     </h2>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-stone-300">
-                      Partner with our National Committees to bring verified campus visibility, student-support R&amp;D, live industry projects, curated internships, and international delegation pathways directly to students across every academic stream on your campus.
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                      Partner with our National Committees to bring verified campus visibility,
+                      student-support R&amp;D, live industry projects, curated internships, and
+                      international delegation pathways directly to students across every academic
+                      stream on your campus.
                     </p>
                   </div>
 
                   <div className="mt-6 flex flex-wrap gap-3">
-                    <a
-                      href={`${SITE_LINKS.whatsappDirect}?text=${encodeURIComponent(
-                        'Hi InteractUp! We want to open an Official InteractUp College Chapter on our campus.'
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-[#050507] accent-gradient-bg"
+                    <button
+                      type="button"
+                      onClick={() => onSelectSection('partners')}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0F2942] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#163A5C]"
                     >
-                      <span>Open a College Collab</span>
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
+                      <span>Explore Partnership Models</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => onSelectSection('immersion')}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-900/15 px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-900/5 dark:border-[#D4AF37]/25 dark:text-[#FDE68A] dark:hover:bg-[#D4AF37]/10"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:border-blue-600 hover:text-blue-700"
                     >
-                      <span>University Immersion Program (New Delhi)</span>
+                      <span>New Delhi Immersion</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
 
                 {/* 7-Slide Benefits Carousel */}
-                <div className="rounded-3xl border border-slate-900/10 bg-white p-6 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10] lg:col-span-7">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-900/10 pb-4 dark:border-[#D4AF37]/15">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 lg:col-span-7">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
                     <div>
-                      <h3 className="font-display text-lg font-bold text-slate-950 dark:text-white">
-                        Benefits That You Cannot Ignore
+                      <h3 className="text-lg font-bold text-slate-900">
+                        Benefits for Partner Campuses
                       </h3>
-                      <p className="text-xs text-slate-500 dark:text-stone-400">
-                        What partner colleges unlock for students across every discipline, plus ongoing opportunities disclosed directly to official chapters.
+                      <p className="text-xs text-slate-500">
+                        Structured programs unlocked across every discipline on partner campuses.
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -415,11 +501,11 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                             prev === 0 ? CAMPUS_BENEFITS.length - 1 : prev - 1
                           )
                         }
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-900/15 text-slate-700 hover:bg-slate-900/5 dark:border-[#D4AF37]/25 dark:text-stone-200"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-700 hover:border-blue-600"
                       >
                         <ArrowLeft className="h-4 w-4" />
                       </button>
-                      <span className="font-mono-tabular text-xs font-semibold text-slate-600 dark:text-[#F5D061]">
+                      <span className="font-mono-tabular text-xs font-semibold text-slate-700">
                         {benefitIdx + 1} / {CAMPUS_BENEFITS.length}
                       </span>
                       <button
@@ -428,21 +514,21 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                         onClick={() =>
                           setBenefitIdx((prev) => (prev + 1) % CAMPUS_BENEFITS.length)
                         }
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-900/15 text-slate-700 hover:bg-slate-900/5 dark:border-[#D4AF37]/25 dark:text-stone-200"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-700 hover:border-blue-600"
                       >
                         <ArrowRight className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
 
-                  <div className="mt-6 rounded-2xl border border-slate-900/10 bg-[#FAF8F4] p-6 dark:border-[#D4AF37]/15 dark:bg-[#12141C]">
-                    <div className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
+                  <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6">
+                    <div className="text-xs font-semibold text-blue-700">
                       {CAMPUS_BENEFITS[benefitIdx].kicker}
                     </div>
-                    <h4 className="mt-1.5 font-display text-xl font-bold text-slate-950 dark:text-white">
+                    <h4 className="mt-1.5 text-xl font-bold text-slate-900">
                       {CAMPUS_BENEFITS[benefitIdx].title}
                     </h4>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-stone-300">
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
                       {CAMPUS_BENEFITS[benefitIdx].desc}
                     </p>
                   </div>
@@ -456,9 +542,7 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                           onClick={() => setBenefitIdx(i)}
                           aria-label={`Go to benefit ${i + 1}: ${b.title}`}
                           className={`h-2 rounded-full transition-all ${
-                            i === benefitIdx
-                              ? 'w-6 accent-gradient-bg'
-                              : 'w-2 bg-slate-300 dark:bg-stone-700'
+                            i === benefitIdx ? 'w-6 bg-[#0F2942]' : 'w-2 bg-slate-300'
                           }`}
                         />
                       ))}
@@ -469,9 +553,9 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-semibold text-amber-800 hover:underline dark:text-[#F5D061]"
+                      className="text-xs font-semibold text-blue-700 hover:underline"
                     >
-                      Request Partner Chapter Details →
+                      Request Partner Chapter Details on WhatsApp
                     </a>
                   </div>
                 </div>
@@ -479,18 +563,18 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
             </div>
           </section>
 
-          {/* Dedicated Sections Directory (Clean Navigation Cards Mirroring Aside) */}
-          <section className="border-b border-slate-900/10 bg-[#F3EFE6] py-16 dark:border-[#D4AF37]/15 dark:bg-[#08090D] sm:py-20">
+          {/* Dedicated Sections Directory */}
+          <section className="border-b border-slate-200 bg-slate-50 py-16 sm:py-20">
             <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold tracking-wider text-amber-800 dark:text-[#F5D061]">
-                  INTERACTUP WORKSPACE SECTIONS
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+                  Platform Directory
                 </p>
-                <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
-                  Dedicated Arenas &amp; Community Studios
+                <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+                  Explore InteractUp Sections
                 </h2>
-                <p className="mt-2 text-sm text-slate-600 dark:text-stone-300">
-                  Every InteractUp program has its own clean studio view in the left navigation rail—jump straight into any section below.
+                <p className="mt-2 text-sm text-slate-600">
+                  Navigate directly to any program area, partnership overview, or speaking tool.
                 </p>
               </div>
 
@@ -502,20 +586,21 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                       key={card.id}
                       type="button"
                       onClick={() => onSelectSection(card.id)}
-                      className="group flex flex-col justify-between rounded-2xl border border-slate-900/10 bg-white p-5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-amber-600 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10] dark:hover:border-[#F5D061]"
+                      className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-blue-600"
                     >
                       <div>
-                        <Icon className="h-5 w-5 text-amber-800 dark:text-[#F5D061]" aria-hidden="true" />
-                        <h3 className="mt-3 font-display text-sm font-bold text-slate-950 dark:text-white">
-                          {card.title}
-                        </h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-stone-400">
+                        <Icon className="h-5 w-5 text-blue-700" aria-hidden="true" />
+                        <h3 className="mt-3 text-sm font-bold text-slate-900">{card.title}</h3>
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
                           {card.desc}
                         </p>
                       </div>
-                      <div className="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-[#F5D061]">
+                      <div className="mt-4 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700">
                         <span>Open Section</span>
-                        <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                        <ArrowRight
+                          className="h-3 w-3 transition-transform group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
                       </div>
                     </button>
                   );
@@ -525,22 +610,17 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
           </section>
 
           {/* Public Speaking Guide & FAQ */}
-          <section
-            id="faq"
-            className="border-b border-slate-900/10 bg-[#FAF8F4] py-16 dark:border-[#D4AF37]/15 dark:bg-[#050507] sm:py-20"
-          >
+          <section id="faq" className="border-b border-slate-200 bg-white py-16 sm:py-20">
             <div className="mx-auto max-w-[960px] px-4 sm:px-6 lg:px-8">
-              <p className="text-xs font-semibold tracking-wider text-amber-800 dark:text-[#F5D061]">
-                PUBLIC SPEAKING GUIDE &amp; FAQ
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+                Public Speaking Guide &amp; FAQ
               </p>
-              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-950 text-balance dark:text-white">
-                LEARN &amp; PRACTICE{' '}
-                <span className="font-editorial font-normal italic accent-gradient-text text-[1.12em]">
-                  PUBLIC SPEAKING GLOBALLY
-                </span>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 text-balance">
+                Frequently Asked Questions
               </h2>
-              <p className="mt-2 text-base text-slate-600 dark:text-stone-300">
-                Everything you need to start conquering stage fear, building fluency, and speaking confidently on any global stage.
+              <p className="mt-2 text-base text-slate-600">
+                Key details on participating in speaking circles, international meets, and campus or
+                brand partnerships.
               </p>
 
               <div className="mt-8 space-y-3">
@@ -549,24 +629,24 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                   return (
                     <div
                       key={faq.question}
-                      className="rounded-2xl border border-slate-900/10 bg-white dark:border-[#D4AF37]/20 dark:bg-[#0B0C10]"
+                      className="rounded-2xl border border-slate-200 bg-slate-50"
                     >
                       <button
                         type="button"
                         aria-expanded={isOpen}
                         onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                        className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-4 text-left font-display text-base font-bold text-slate-950 dark:text-white"
+                        className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-4 text-left text-base font-bold text-slate-900"
                       >
                         <span>{faq.question}</span>
                         <ChevronDown
-                          className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 dark:text-[#F5D061] ${
-                            isOpen ? 'rotate-180' : ''
+                          className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180 text-blue-700' : ''
                           }`}
                           aria-hidden="true"
                         />
                       </button>
                       {isOpen && (
-                        <div className="border-t border-slate-900/5 px-5 py-4 text-sm leading-relaxed text-slate-600 dark:border-[#D4AF37]/15 dark:text-stone-300">
+                        <div className="border-t border-slate-200 bg-white px-5 py-4 text-sm leading-relaxed text-slate-600">
                           {faq.answer}
                         </div>
                       )}
@@ -581,110 +661,111 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
 
       {/* DEDICATED VIEW: GALLERY */}
       {view === 'gallery' && (
-        <section className="min-h-[75vh] bg-[#FAF8F4] py-12 dark:bg-[#050507] sm:py-16">
-          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-            <BackToHomeButton />
-            <p className="text-xs font-semibold tracking-wider text-amber-800 dark:text-[#F5D061]">
-              COMMUNITY LIVE ARCHIVE
-            </p>
-            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
-              THE LIVE EXPERIENCE GALLERY
-            </h1>
-            <p className="mt-2 max-w-2xl text-base text-slate-600 dark:text-stone-300">
-              Real-life glimpses of our masterclasses, mock presses, debate battles, and offline networking chapters.
-            </p>
+        <div className="min-h-[75vh] bg-slate-50">
+          {renderEnhancedPostersGrid(false)}
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              {(
-                [
-                  { key: 'all', label: 'All Archive' },
-                  { key: 'talks', label: 'Leader Talks' },
-                  { key: 'battles', label: 'Debates & Battles' },
-                  { key: 'videos', label: 'Reels & Clips' },
-                  { key: 'workshops', label: 'Workshops & Meetups' },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={() => setGalleryFilter(tab.key)}
-                  className={`min-h-[44px] whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
-                    galleryFilter === tab.key
-                      ? 'text-[#050507] font-bold accent-gradient-bg'
-                      : 'border border-slate-900/15 bg-white text-slate-700 hover:bg-slate-900/5 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10] dark:text-stone-200'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+          <section className="py-12 sm:py-16">
+            <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+              <BackToHomeButton />
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+                Community Media Archive
+              </p>
+              <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+                Leader Talks, Debates &amp; Meetups
+              </h1>
+              <p className="mt-2 max-w-2xl text-base text-slate-600">
+                Session highlights from speaker talks, mock press formats, speaking battles, and city
+                chapters.
+              </p>
 
-            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredGallery.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setLightboxItem(item)}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-900/10 bg-white text-left transition-transform duration-150 hover:-translate-y-0.5 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10]"
-                >
-                  <div className="relative aspect-video w-full overflow-hidden bg-[#050507]">
-                    {item.type === 'video' ? (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-[#0B0C10] text-white">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full accent-gradient-bg">
-                          <Play className="h-5 w-5 fill-[#050507] text-[#050507]" aria-hidden="true" />
-                        </span>
-                        <span className="mt-2 text-xs font-semibold tracking-wide text-[#FDE68A]">
-                          Click to Play Reel
-                        </span>
-                      </div>
-                    ) : (
-                      <img
-                        src={item.src}
-                        alt={item.title}
-                        loading="eager"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    )}
-                  </div>
-                  <div className="p-4">
-                    <div className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
-                      {item.tag}
+              <div className="mt-6 flex flex-wrap gap-2">
+                {(
+                  [
+                    { key: 'all', label: 'All Archive' },
+                    { key: 'talks', label: 'Leader Talks' },
+                    { key: 'battles', label: 'Debates & Battles' },
+                    { key: 'videos', label: 'Reels & Clips' },
+                    { key: 'workshops', label: 'Workshops & Meetups' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setGalleryFilter(tab.key)}
+                    className={`min-h-[42px] whitespace-nowrap rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
+                      galleryFilter === tab.key
+                        ? 'border-[#0F2942] bg-[#0F2942] text-white'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-blue-600'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredGallery.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setLightboxItem(item)}
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition-colors hover:border-blue-600"
+                  >
+                    <div className="relative aspect-video w-full overflow-hidden bg-slate-100">
+                      {item.type === 'video' ? (
+                        <div className="flex h-full w-full flex-col items-center justify-center bg-[#0F2942] text-white">
+                          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#0F2942]">
+                            <Play className="h-5 w-5 fill-[#0F2942]" aria-hidden="true" />
+                          </span>
+                          <span className="mt-2 text-xs font-semibold tracking-wide text-blue-100">
+                            Play Video Clip
+                          </span>
+                        </div>
+                      ) : (
+                        <img
+                          src={item.src}
+                          alt={item.title}
+                          loading="eager"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-contain bg-slate-100 p-1.5 transition-transform duration-300 group-hover:scale-[1.02]"
+                        />
+                      )}
                     </div>
-                    <h2 className="mt-1 font-display text-base font-bold text-slate-950 dark:text-white">
-                      {item.title}
-                    </h2>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-stone-400">
-                      {item.desc}
-                    </p>
-                  </div>
-                </button>
-              ))}
+                    <div className="p-4">
+                      <div className="text-xs font-semibold text-blue-700">{item.tag}</div>
+                      <h2 className="mt-1 text-base font-bold text-slate-900">{item.title}</h2>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       )}
 
       {/* DEDICATED VIEW: MATCHMAKER */}
       {view === 'matchmaker' && (
-        <section className="min-h-[75vh] bg-[#FAF8F4] py-12 dark:bg-[#050507] sm:py-16">
+        <section className="min-h-[75vh] bg-slate-50 py-12 sm:py-16">
           <div className="mx-auto max-w-[920px] px-4 sm:px-6 lg:px-8">
             <BackToHomeButton />
-            <div className="rounded-3xl border border-slate-900/10 bg-white p-6 dark:border-[#D4AF37]/25 dark:bg-[#0B0C10] sm:p-8">
-              <p className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
-                3-STEP CIRCLE MATCHMAKER
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                3-Step Circle Matchmaker
               </p>
-              <h1 className="mt-1.5 font-display text-3xl font-extrabold text-slate-950 dark:text-white">
-                FIND YOUR PERFECT CIRCLE
+              <h1 className="mt-1.5 text-3xl font-extrabold text-slate-900">
+                Find Your Right Circle
               </h1>
-              <p className="mt-2 text-sm text-slate-600 dark:text-stone-300">
-                Answer 3 brief questions to determine which InteractUp initiatives suit your immediate goals.
+              <p className="mt-2 text-sm text-slate-600">
+                Answer 3 brief questions to identify which InteractUp initiatives fit your goals.
               </p>
 
-              <div className="mt-6 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
+              <div className="mt-6 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
                 <div
-                  className="h-full rounded-full accent-gradient-bg transition-all duration-300"
+                  className="h-full rounded-full bg-blue-700 transition-all duration-300"
                   style={{
                     width:
                       quizStep === 1
@@ -700,14 +781,14 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
 
               {quizStep === 1 && (
                 <div className="mt-6 space-y-2.5">
-                  <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
+                  <h2 className="text-lg font-bold text-slate-900">
                     1. What is your current profile?
                   </h2>
                   {[
                     { val: 'student', label: 'Undergraduate Student (All Streams & Disciplines)' },
                     { val: 'mba-ca', label: 'Postgraduate or Specialized Degree (Any Field)' },
                     { val: 'founder', label: 'Early Stage Founder or Entrepreneur' },
-                    { val: 'professional', label: 'General Corporate Working Professional' },
+                    { val: 'professional', label: 'Working Professional' },
                     { val: 'creative', label: 'Creative Writer, Actor, or Artist' },
                   ].map((opt) => (
                     <button
@@ -717,7 +798,7 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                         setQuizAnswers((p) => ({ ...p, profile: opt.val }));
                         setQuizStep(2);
                       }}
-                      className="flex min-h-[48px] w-full items-center rounded-xl border border-slate-900/10 bg-[#FAF8F4] px-4 py-2.5 text-left text-sm font-medium text-slate-800 hover:border-amber-600 dark:border-[#D4AF37]/20 dark:bg-[#12141C] dark:text-stone-100 dark:hover:border-[#F5D061]"
+                      className="flex min-h-[48px] w-full items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-left text-sm font-medium text-slate-800 hover:border-blue-600 hover:bg-blue-50/40"
                     >
                       {opt.label}
                     </button>
@@ -727,15 +808,15 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
 
               {quizStep === 2 && (
                 <div className="mt-6 space-y-2.5">
-                  <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
-                    2. What is your highest upskilling priority?
+                  <h2 className="text-lg font-bold text-slate-900">
+                    2. What is your primary development goal?
                   </h2>
                   {[
                     { val: 'speaking', label: 'Impromptu Speaking, Stage Fear & Fluency' },
                     { val: 'branding', label: 'Personal Branding & LinkedIn Networks' },
-                    { val: 'friendship', label: 'Mental Wellness, Support & True Friends' },
-                    { val: 'casing', label: 'Structured Problem-Solving, Casework & Analytical Skills' },
-                    { val: 'startup', label: 'Pitching Startups & Raising Venture Funding' },
+                    { val: 'friendship', label: 'Peer Support & Authentic Connections' },
+                    { val: 'casing', label: 'Structured Problem-Solving & Analytical Skills' },
+                    { val: 'startup', label: 'Venture Building & Startup Pitching' },
                   ].map((opt) => (
                     <button
                       key={opt.label}
@@ -744,7 +825,7 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                         setQuizAnswers((p) => ({ ...p, priority: opt.val }));
                         setQuizStep(3);
                       }}
-                      className="flex min-h-[48px] w-full items-center rounded-xl border border-slate-900/10 bg-[#FAF8F4] px-4 py-2.5 text-left text-sm font-medium text-slate-800 hover:border-amber-600 dark:border-[#D4AF37]/20 dark:bg-[#12141C] dark:text-stone-100 dark:hover:border-[#F5D061]"
+                      className="flex min-h-[48px] w-full items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-left text-sm font-medium text-slate-800 hover:border-blue-600 hover:bg-blue-50/40"
                     >
                       {opt.label}
                     </button>
@@ -754,13 +835,13 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
 
               {quizStep === 3 && (
                 <div className="mt-6 space-y-2.5">
-                  <h2 className="font-display text-lg font-bold text-slate-950 dark:text-white">
-                    3. What is your weekly commitment capability?
+                  <h2 className="text-lg font-bold text-slate-900">
+                    3. What is your weekly availability?
                   </h2>
                   {[
-                    { val: 'consistent', label: 'Highly consistent: Active weekly meetings' },
+                    { val: 'consistent', label: 'Consistent: Active weekly sessions' },
                     { val: 'flexible', label: 'Flexible: Bi-weekly workshops & panels' },
-                    { val: 'casual', label: 'Casual: Weekend debates & open DMs' },
+                    { val: 'casual', label: 'Weekend debates & open community channels' },
                   ].map((opt) => (
                     <button
                       key={opt.label}
@@ -769,7 +850,7 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                         setQuizAnswers((p) => ({ ...p, commitment: opt.val }));
                         setQuizStep('results');
                       }}
-                      className="flex min-h-[48px] w-full items-center rounded-xl border border-slate-900/10 bg-[#FAF8F4] px-4 py-2.5 text-left text-sm font-medium text-slate-800 hover:border-amber-600 dark:border-[#D4AF37]/20 dark:bg-[#12141C] dark:text-stone-100 dark:hover:border-[#F5D061]"
+                      className="flex min-h-[48px] w-full items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-left text-sm font-medium text-slate-800 hover:border-blue-600 hover:bg-blue-50/40"
                     >
                       {opt.label}
                     </button>
@@ -779,32 +860,24 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
 
               {quizStep === 'results' && (
                 <div className="mt-6">
-                  <h2 className="font-display text-xl font-bold text-slate-950 dark:text-white">
-                    Your Curated Initiatives Match
-                  </h2>
+                  <h2 className="text-xl font-bold text-slate-900">Recommended Initiatives</h2>
                   <div className="mt-4 space-y-3">
                     {quizRecommendations.map((item) => (
                       <div
                         key={item.id}
-                        className="rounded-2xl border border-slate-900/10 bg-[#FAF8F4] p-4 dark:border-[#D4AF37]/20 dark:bg-[#12141C]"
+                        className="rounded-xl border border-slate-200 bg-slate-50 p-4"
                       >
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <strong className="font-display text-base text-slate-950 dark:text-white">
-                            {item.name}
-                          </strong>
-                          <span className="font-semibold text-amber-800 dark:text-[#F5D061]">
-                            {item.cost || 'Free'}
-                          </span>
+                          <strong className="text-base text-slate-900">{item.name}</strong>
+                          <span className="font-semibold text-blue-700">{item.cost || 'Free'}</span>
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-stone-300">
-                          {item.desc}
-                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-slate-600">{item.desc}</p>
                         {item.applyUrl && (
                           <a
                             href={item.applyUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline dark:text-[#F5D061]"
+                            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline"
                           >
                             <span>Quick Register</span>
                             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -819,7 +892,7 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                       setQuizAnswers({});
                       setQuizStep(1);
                     }}
-                    className="mt-5 min-h-[44px] rounded-xl border border-slate-900/15 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-[#D4AF37]/25 dark:text-[#FDE68A]"
+                    className="mt-5 min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-blue-600"
                   >
                     Restart Quiz
                   </button>
@@ -832,47 +905,56 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
 
       {/* DEDICATED VIEW: ANNOUNCEMENTS */}
       {view === 'announcements' && (
-        <section className="min-h-[75vh] bg-[#FAF8F4] py-12 dark:bg-[#050507] sm:py-16">
+        <section className="min-h-[75vh] bg-slate-50 py-12 sm:py-16">
           <div className="mx-auto max-w-[1040px] px-4 sm:px-6 lg:px-8">
             <BackToHomeButton />
-            <p className="text-xs font-semibold tracking-wider text-amber-800 dark:text-[#F5D061]">
-              LIVE HUB CONSOLE
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+              Verified Records
             </p>
-            <h1 className="mt-1.5 font-display text-[1.45rem] leading-[1.15] font-extrabold text-slate-950 break-words dark:text-white sm:text-4xl">
-              ANNOUNCEMENTS &amp; NEWSLETTERS
+            <h1 className="mt-1.5 text-2xl font-extrabold text-slate-900 sm:text-4xl">
+              Updates &amp; Documented Highlights
             </h1>
-            <p className="mt-2 text-base text-slate-600 dark:text-stone-300">
-              Stay updated with live community milestones, debate schedules, and open workshop slots.
+            <p className="mt-2 text-base text-slate-600">
+              Verified records from our documented 2026 events and summits.
             </p>
 
             <div className="mt-8 space-y-4">
               {ANNOUNCEMENTS.map((ann) => (
                 <article
                   key={ann.title}
-                  className="rounded-2xl border border-slate-900/10 bg-white p-6 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10]"
+                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
                 >
-                  <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-stone-400">
-                    <span className="font-semibold text-amber-800 dark:text-[#F5D061]">
-                      {ann.tag}
-                    </span>
+                  <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <span className="font-semibold text-blue-700">{ann.tag}</span>
                     <span aria-hidden="true">·</span>
                     <span>{ann.date}</span>
                   </div>
-                  <h2 className="mt-1.5 font-display text-xl font-bold text-slate-950 dark:text-white">
-                    {ann.title}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-stone-300">
-                    {ann.desc}
-                  </p>
-                  <a
-                    href={ann.ctaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-amber-800 hover:underline dark:text-[#F5D061]"
-                  >
-                    <span>{ann.ctaLabel}</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
+                  <h2 className="mt-1.5 text-xl font-bold text-slate-900">{ann.title}</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{ann.desc}</p>
+                  {ann.ctaUrl.startsWith('#') ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onSelectSection(
+                          ann.ctaUrl.replace(/^#/, '') as WorkspaceSectionId
+                        )
+                      }
+                      className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline"
+                    >
+                      <span>{ann.ctaLabel}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <a
+                      href={ann.ctaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline"
+                    >
+                      <span>{ann.ctaLabel}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
                 </article>
               ))}
             </div>
@@ -882,19 +964,20 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
 
       {/* DEDICATED VIEW: CORE COMMITTEE */}
       {view === 'committee' && (
-        <section className="min-h-[75vh] bg-[#FAF8F4] py-12 dark:bg-[#050507] sm:py-16">
+        <section className="min-h-[75vh] bg-slate-50 py-12 sm:py-16">
           <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
             <BackToHomeButton />
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-3xl">
-                <p className="text-xs font-semibold tracking-wider text-amber-800 dark:text-[#F5D061]">
-                  LEADERSHIP &amp; GOVERNANCE · Tenure 2026 - 2027
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+                  Leadership &amp; Governance · Tenure 2026 - 2027
                 </p>
-                <h1 className="mt-2 font-display text-[1.6rem] leading-[1.12] font-extrabold tracking-tight text-slate-950 break-words dark:text-white sm:text-4xl">
-                  NATIONAL CORE COMMITTEE MEMBERS
+                <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+                  National Core Committee Members
                 </h1>
-                <p className="mt-2 text-base text-slate-600 dark:text-stone-300">
-                  Meet the people who make it happen — members united by a shared purpose of empowering individuals, nurturing talent, and creating opportunities for growth.
+                <p className="mt-2 text-base text-slate-600">
+                  Meet the leaders coordinating operations, nurturing student talent, and running
+                  national initiatives across campuses.
                 </p>
               </div>
 
@@ -902,21 +985,21 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCommitteeBenefits((p) => !p)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-900/15 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-900/5 dark:border-[#D4AF37]/25 dark:bg-[#0B0C10] dark:text-[#FDE68A]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:border-blue-600 hover:text-blue-700"
                 >
                   <span>
                     {showCommitteeBenefits
                       ? 'Back to Core Committee Directory'
-                      : 'Benefits of National Core Committee Member'}
+                      : 'Core Committee Benefits'}
                   </span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setVolunteerModalOpen(true)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-[#050507] accent-gradient-bg"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#163A5C]"
                 >
-                  <span>Volunteer for NGO</span>
+                  <span>Volunteer Inquiry</span>
                 </button>
               </div>
             </div>
@@ -936,10 +1019,10 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                       key={tab.key}
                       type="button"
                       onClick={() => setCommitteeRoleFilter(tab.key)}
-                      className={`min-h-[42px] whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                      className={`min-h-[42px] whitespace-nowrap rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
                         committeeRoleFilter === tab.key
-                          ? 'accent-gradient-bg font-bold text-[#050507]'
-                          : 'border border-slate-900/15 bg-white text-slate-700 hover:bg-slate-900/5 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10] dark:text-stone-200'
+                          ? 'border-[#0F2942] bg-[#0F2942] text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-blue-600'
                       }`}
                     >
                       {tab.label}
@@ -951,7 +1034,7 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                   {filteredCommittee.map((member) => (
                     <article
                       key={member.id}
-                      className="flex items-center gap-4 rounded-2xl border border-slate-900/10 bg-white p-4 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10]"
+                      className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs"
                     >
                       <img
                         src={member.image}
@@ -959,16 +1042,14 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                         loading="eager"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="h-16 w-16 shrink-0 rounded-2xl object-cover bg-slate-100 dark:bg-[#12141C]"
+                        className="h-16 w-16 shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-cover"
                       />
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
-                          {member.desc}
-                        </div>
-                        <h2 className="truncate font-display text-base font-bold text-slate-950 dark:text-white">
+                        <div className="text-xs font-semibold text-blue-700">{member.desc}</div>
+                        <h2 className="truncate text-base font-bold text-slate-900">
                           {member.name}
                         </h2>
-                        <p className="mt-0.5 line-clamp-2 text-xs text-slate-600 dark:text-stone-400">
+                        <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
                           {member.trait}
                         </p>
                       </div>
@@ -977,35 +1058,28 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                 </div>
               </>
             ) : (
-              <div className="mt-8 rounded-3xl border border-slate-900/10 bg-white p-6 dark:border-[#D4AF37]/25 dark:bg-[#0B0C10]">
-                <p className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
-                  EXECUTIVE &amp; VOLUNTEER PRIVILEGE CHARTER
+              <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                  Executive &amp; Volunteer Charter
                 </p>
-                <h2 className="mt-1 font-display text-2xl font-bold text-slate-950 dark:text-white">
+                <h2 className="mt-1 text-2xl font-bold text-slate-900">
                   Benefits of National Core Committee Member
                 </h2>
-                <p className="mt-1 text-sm text-slate-600 dark:text-stone-300">
-                  If you are a member of National Core Committee and are volunteering for the NGO, you will get following benefits.
+                <p className="mt-1 text-sm text-slate-600">
+                  Structured privileges provided to active members and volunteers of the National
+                  Core Committee.
                 </p>
 
                 <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                   {COMMITTEE_BENEFITS.map((b) => (
                     <div
                       key={b.title}
-                      className="rounded-2xl border border-slate-900/10 bg-[#FAF8F4] p-5 dark:border-[#D4AF37]/15 dark:bg-[#12141C]"
+                      className="rounded-xl border border-slate-200 bg-slate-50 p-5"
                     >
-                      <div className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
-                        {b.kicker}
-                      </div>
-                      <h3 className="mt-1 font-display text-base font-bold text-slate-950 dark:text-white">
-                        {b.title}
-                      </h3>
-                      <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-stone-300">
-                        {b.desc}
-                      </p>
-                      <div className="mt-3 text-[11px] font-medium text-slate-500 dark:text-stone-400">
-                        {b.meta}
-                      </div>
+                      <div className="text-xs font-semibold text-blue-700">{b.kicker}</div>
+                      <h3 className="mt-1 text-base font-bold text-slate-900">{b.title}</h3>
+                      <p className="mt-2 text-xs leading-relaxed text-slate-600">{b.desc}</p>
+                      <div className="mt-3 text-[11px] font-medium text-slate-500">{b.meta}</div>
                     </div>
                   ))}
                 </div>
@@ -1017,43 +1091,38 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
 
       {/* DEDICATED VIEW: STARTUP LAUNCHPAD */}
       {view === 'startup' && (
-        <section className="min-h-[75vh] bg-[#FAF8F4] py-12 dark:bg-[#050507] sm:py-16">
+        <section className="min-h-[75vh] bg-slate-50 py-12 sm:py-16">
           <div className="mx-auto max-w-[1040px] px-4 sm:px-6 lg:px-8">
             <BackToHomeButton />
-            <div className="rounded-3xl border border-slate-900/10 bg-white p-6 dark:border-[#D4AF37]/25 dark:bg-[#0B0C10] sm:p-8">
-              <p className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
-                BUILDERS LAUNCHPAD
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                Builders Ecosystem
               </p>
-              <h1 className="mt-1.5 font-display text-3xl font-extrabold text-slate-950 dark:text-white">
-                STARTUP LAUNCHPAD
-              </h1>
-              <p className="mt-2 text-base leading-relaxed text-slate-600 dark:text-stone-300">
-                Turn theories into real execution. Co-create early-stage products and track operational checklists.
+              <h1 className="mt-1.5 text-3xl font-extrabold text-slate-900">Startup Launchpad</h1>
+              <p className="mt-2 text-base leading-relaxed text-slate-600">
+                Co-create early-stage products, gather user feedback, and pitch ventures inside a
+                collaborative environment.
               </p>
 
               <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-                <div className="rounded-2xl border border-slate-900/10 bg-[#FAF8F4] p-5 dark:border-[#D4AF37]/15 dark:bg-[#12141C]">
-                  <h2 className="font-display text-base font-bold text-slate-950 dark:text-[#FDE68A]">
-                    MVP Testing
-                  </h2>
-                  <p className="mt-1.5 text-sm text-slate-600 dark:text-stone-300">
-                    Launch a functional, simple mockup of your business to the community.
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
+                  <h2 className="text-base font-bold text-[#0F2942]">MVP Testing</h2>
+                  <p className="mt-1.5 text-sm text-slate-600">
+                    Test functional prototypes and gather structured early-adopter feedback from
+                    peers.
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-900/10 bg-[#FAF8F4] p-5 dark:border-[#D4AF37]/15 dark:bg-[#12141C]">
-                  <h2 className="font-display text-base font-bold text-slate-950 dark:text-[#FDE68A]">
-                    Co-Founder Matchmaking
-                  </h2>
-                  <p className="mt-1.5 text-sm text-slate-600 dark:text-stone-300">
-                    Interconnect with peers across engineering, medicine, law, design, and business who complement your operating qualities.
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
+                  <h2 className="text-base font-bold text-[#0F2942]">Co-Founder Matchmaking</h2>
+                  <p className="mt-1.5 text-sm text-slate-600">
+                    Connect with peers across engineering, medical, law, design, and business who
+                    complement your skills.
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-900/10 bg-[#FAF8F4] p-5 dark:border-[#D4AF37]/15 dark:bg-[#12141C]">
-                  <h2 className="font-display text-base font-bold text-slate-950 dark:text-[#FDE68A]">
-                    Venture Pitching
-                  </h2>
-                  <p className="mt-1.5 text-sm text-slate-600 dark:text-stone-300">
-                    Share outlines and pitch files inside safe weekend showcases.
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
+                  <h2 className="text-base font-bold text-[#0F2942]">Venture Pitching</h2>
+                  <p className="mt-1.5 text-sm text-slate-600">
+                    Present decks and business outlines in constructive showcase sessions.
                   </p>
                 </div>
               </div>
@@ -1063,15 +1132,15 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                   href={SITE_LINKS.blueprintSyndicateForm}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-[#050507] accent-gradient-bg"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0F2942] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#163A5C]"
                 >
-                  <span>Submit Pitch Deck</span>
+                  <span>Apply via Blueprint Syndicate</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <button
                   type="button"
                   onClick={() => onSelectSection('home', '#live-projects')}
-                  className="inline-flex min-h-[44px] items-center rounded-xl border border-slate-900/15 px-4 py-2 text-xs font-semibold text-slate-800 dark:border-[#D4AF37]/25 dark:text-[#FDE68A]"
+                  className="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:border-blue-600 hover:text-blue-700"
                 >
                   Explore Pan-India Live Projects
                 </button>
@@ -1083,29 +1152,28 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
 
       {/* DEDICATED VIEW: MIND NUTRIENTS */}
       {view === 'nutrients' && (
-        <section className="min-h-[75vh] bg-[#FAF8F4] py-12 dark:bg-[#050507] sm:py-16">
+        <section className="min-h-[75vh] bg-slate-50 py-12 sm:py-16">
           <div className="mx-auto max-w-[1040px] px-4 sm:px-6 lg:px-8">
             <BackToHomeButton />
-            <div className="rounded-3xl border border-slate-900/10 bg-white p-6 dark:border-[#D4AF37]/25 dark:bg-[#0B0C10] sm:p-8">
-              <p className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
-                PEER INTELLECTUAL HUB
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                Peer Intellectual Hub
               </p>
-              <h1 className="mt-1.5 font-display text-3xl font-extrabold text-slate-950 dark:text-white">
-                MIND NUTRIENTS
-              </h1>
-              <p className="mt-2 text-base leading-relaxed text-slate-600 dark:text-stone-300">
-                Every week, groups of 6-7 student builders pick complex modern topics (AI workflows, policy &amp; law, healthcare/tech systems, strategy, valuation) to study independently and then teach in 10 minutes.
+              <h1 className="mt-1.5 text-3xl font-extrabold text-slate-900">Mind Nutrients</h1>
+              <p className="mt-2 text-base leading-relaxed text-slate-600">
+                Weekly groups of 6–7 members research modern topics (AI workflows, policy &amp; law,
+                valuation, systems, strategy) and teach them concisely in 10-minute slots.
               </p>
 
-              <ul className="mt-6 space-y-3 text-sm text-slate-700 dark:text-stone-200">
-                <li className="rounded-xl border border-slate-900/10 bg-[#FAF8F4] p-4 dark:border-[#D4AF37]/15 dark:bg-[#12141C]">
-                  Refines rapid thought structuring under strict timers.
+              <ul className="mt-6 space-y-3 text-sm text-slate-700">
+                <li className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  Sharpens rapid thought structuring under strict time limits.
                 </li>
-                <li className="rounded-xl border border-slate-900/10 bg-[#FAF8F4] p-4 dark:border-[#D4AF37]/15 dark:bg-[#12141C]">
-                  Accelerates upskilling by teaching others what you learn.
+                <li className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  Accelerates applied understanding by teaching concepts to peers.
                 </li>
-                <li className="rounded-xl border border-slate-900/10 bg-[#FAF8F4] p-4 dark:border-[#D4AF37]/15 dark:bg-[#12141C]">
-                  Builds lasting, zero-jealousy professional networks.
+                <li className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  Builds supportive, non-transactional professional networks.
                 </li>
               </ul>
 
@@ -1114,9 +1182,9 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                   href={SITE_LINKS.mindNutrientsForm}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-[#050507] accent-gradient-bg"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0F2942] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#163A5C]"
                 >
-                  <span>Apply for Invite Allocation</span>
+                  <span>Apply for Mind Nutrients</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
@@ -1127,32 +1195,28 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
 
       {/* DEDICATED VIEW: IMPACT & BRAND */}
       {view === 'impact' && (
-        <section className="min-h-[75vh] bg-[#FAF8F4] py-12 dark:bg-[#050507] sm:py-16">
+        <section className="min-h-[75vh] bg-slate-50 py-12 sm:py-16">
           <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
             <BackToHomeButton />
-            <p className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
               {IMPACT_CONTENT.heroTag}
             </p>
-            <h1 className="mt-1.5 font-display text-3xl font-extrabold text-slate-950 dark:text-white sm:text-4xl">
+            <h1 className="mt-1.5 text-3xl font-extrabold text-slate-900 sm:text-4xl">
               {IMPACT_CONTENT.heroTitle}
             </h1>
-            <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600 dark:text-stone-300">
+            <p className="mt-3 max-w-3xl text-base leading-relaxed text-slate-600">
               {IMPACT_CONTENT.heroLead}
             </p>
 
-            <div className="mt-8 overflow-hidden rounded-3xl border border-slate-900/10 bg-white dark:border-[#D4AF37]/20 dark:bg-[#0B0C10]">
-              <div className="grid grid-cols-1 divide-y divide-slate-900/10 dark:divide-[#D4AF37]/15 sm:grid-cols-2 sm:divide-x lg:grid-cols-5 lg:divide-y-0">
+            <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <div className="grid grid-cols-1 divide-y divide-slate-200 sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
                 {IMPACT_CONTENT.metrics.map((m) => (
                   <div key={m.label} className="p-5">
-                    <div className="font-editorial text-3xl italic text-amber-800 dark:text-[#F5D061]">
+                    <div className="font-mono-tabular text-3xl font-extrabold text-[#0F2942]">
                       {m.num}
                     </div>
-                    <div className="mt-1 text-xs font-bold text-slate-950 dark:text-white">
-                      {m.label}
-                    </div>
-                    <div className="mt-0.5 text-[11px] text-slate-500 dark:text-stone-400">
-                      {m.sub}
-                    </div>
+                    <div className="mt-1 text-xs font-bold text-slate-900">{m.label}</div>
+                    <div className="mt-0.5 text-[11px] text-slate-500">{m.sub}</div>
                   </div>
                 ))}
               </div>
@@ -1162,100 +1226,77 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
               {IMPACT_CONTENT.pillars.map((p) => (
                 <div
                   key={p.index}
-                  className="rounded-2xl border border-slate-900/10 bg-white p-5 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10]"
+                  className="rounded-2xl border border-slate-200 bg-white p-5"
                 >
-                  <div className="font-mono-tabular text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
+                  <div className="font-mono-tabular text-xs font-semibold text-blue-700">
                     {p.index}
                   </div>
-                  <h2 className="mt-1 font-display text-lg font-bold text-slate-950 dark:text-white">
-                    {p.title}
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-stone-300">
-                    {p.desc}
-                  </p>
+                  <h2 className="mt-1 text-lg font-bold text-slate-900">{p.title}</h2>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{p.desc}</p>
                 </div>
               ))}
             </div>
 
-            <h2 className="mt-10 font-display text-2xl font-bold text-slate-950 dark:text-white">
-              Hall of Fame &amp; National Milestones
+            <h2 className="mt-10 text-2xl font-bold text-slate-900">
+              Documented 2026 Highlights
             </h2>
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
               {IMPACT_CONTENT.hallOfFame.map((h) => (
-                <div
-                  key={h.title}
-                  className="rounded-2xl border border-slate-900/10 bg-white p-5 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10]"
-                >
-                  <div className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
-                    {h.tag}
-                  </div>
-                  <div className="mt-1 font-display text-base font-bold text-slate-950 dark:text-white">
-                    {h.title}
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-stone-300">
-                    {h.desc}
-                  </p>
+                <div key={h.title} className="rounded-2xl border border-slate-200 bg-white p-5">
+                  <div className="text-xs font-semibold text-blue-700">{h.tag}</div>
+                  <div className="mt-1 text-base font-bold text-slate-900">{h.title}</div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{h.desc}</p>
                 </div>
               ))}
             </div>
 
-            <h2 className="mt-10 font-display text-2xl font-bold text-slate-950 dark:text-white">
-              Community Voices
-            </h2>
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-              {IMPACT_CONTENT.testimonials.map((t) => (
-                <blockquote
-                  key={t.name}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-900/10 bg-white p-6 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10]"
-                >
-                  <p className="font-editorial text-xl leading-snug text-slate-800 dark:text-stone-100">
-                    &quot;{t.quote}&quot;
-                  </p>
-                  <footer className="mt-4 border-t border-slate-900/10 pt-3 text-xs dark:border-[#D4AF37]/15">
-                    <strong className="text-slate-950 dark:text-[#FDE68A]">{t.name}</strong>
-                    <div className="text-[11px] text-slate-500 dark:text-stone-400">{t.role}</div>
-                  </footer>
-                </blockquote>
-              ))}
-            </div>
+            <h2 className="mt-10 text-2xl font-bold text-slate-900">Featured Summit Remark</h2>
+            <blockquote className="mt-4 rounded-2xl border border-slate-200 bg-white p-6">
+              <div className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                {IMPACT_CONTENT.guestHighlight.event}
+              </div>
+              <p className="mt-2 text-lg font-semibold leading-snug text-slate-900">
+                &quot;{IMPACT_CONTENT.guestHighlight.quote}&quot;
+              </p>
+              <footer className="mt-3 text-xs text-slate-600">
+                <strong className="text-slate-900">{IMPACT_CONTENT.guestHighlight.name}</strong> —{' '}
+                {IMPACT_CONTENT.guestHighlight.role}
+              </footer>
+            </blockquote>
           </div>
         </section>
       )}
 
       {/* DEDICATED VIEW: CENTRALIZED APPLICATION PORTAL */}
       {view === 'portal' && (
-        <section className="min-h-[75vh] bg-[#FAF8F4] py-12 dark:bg-[#050507] sm:py-16">
+        <section className="min-h-[75vh] bg-slate-50 py-12 sm:py-16">
           <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
             <BackToHomeButton />
-            <p className="text-xs font-semibold tracking-wider text-amber-800 dark:text-[#F5D061]">
-              ALL 9 OPEN FORMS &amp; CHANNELS
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+              All 9 Open Forms &amp; Channels
             </p>
-            <h1 className="mt-1.5 font-display text-[1.5rem] leading-[1.15] font-extrabold text-slate-950 break-words dark:text-white sm:text-4xl">
-              CENTRALIZED APPLICATION PORTAL
+            <h1 className="mt-1.5 text-2xl font-extrabold text-slate-900 sm:text-4xl">
+              Centralized Application Portal
             </h1>
-            <p className="mt-2 text-base text-slate-600 dark:text-stone-300">
-              Access open registration forms and contact community admins directly. All student matches are completely free.
+            <p className="mt-2 text-base text-slate-600">
+              Access official registration links and community groups in one place.
             </p>
 
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {PORTAL_FORMS.map((form) => (
                 <div
                   key={form.name}
-                  className="flex flex-col justify-between rounded-2xl border border-slate-900/10 bg-white p-5 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10]"
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5"
                 >
                   <div>
-                    <h2 className="font-display text-base font-bold text-slate-950 dark:text-white">
-                      {form.name}
-                    </h2>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-stone-400">
-                      {form.desc}
-                    </p>
+                    <h2 className="text-base font-bold text-slate-900">{form.name}</h2>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{form.desc}</p>
                   </div>
                   <a
                     href={form.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-amber-800 hover:underline dark:text-[#F5D061]"
+                    className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline"
                   >
                     <span>Apply / Open Form</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1267,152 +1308,121 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
         </section>
       )}
 
-      {/* MODAL: Our Impact & Brand Legacy */}
+      {/* MODAL: Our Impact & Mission */}
       {impactOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="InteractUp National Impact & Brand Legacy"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 py-6 backdrop-blur-sm"
+          aria-label="InteractUp Mission & Verified Metrics"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 py-6"
           onClick={() => setImpactOpen(false)}
         >
           <div
-            className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-slate-900/10 bg-[#FAF8F4] p-6 shadow-2xl dark:border-[#D4AF37]/30 dark:bg-[#0B0C10] sm:p-8"
+            className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-900/10 pb-4 dark:border-[#D4AF37]/15">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <p className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
                   {IMPACT_CONTENT.heroTag}
                 </p>
-                <h3 className="mt-1 font-display text-2xl font-extrabold text-slate-950 dark:text-white">
+                <h3 className="mt-1 text-2xl font-extrabold text-slate-900">
                   {IMPACT_CONTENT.heroTitle}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setImpactOpen(false)}
-                aria-label="Close Impact Report"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-900/5 dark:text-stone-300"
+                aria-label="Close Mission Report"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-stone-300">
-              {IMPACT_CONTENT.heroLead}
-            </p>
+            <p className="mt-4 text-sm leading-relaxed text-slate-600">{IMPACT_CONTENT.heroLead}</p>
 
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {IMPACT_CONTENT.metrics.map((m) => (
                 <div
                   key={m.label}
-                  className="rounded-2xl border border-slate-900/10 bg-white p-3.5 dark:border-[#D4AF37]/15 dark:bg-[#12141C]"
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-3.5"
                 >
-                  <div className="font-mono-tabular text-xl font-extrabold text-amber-800 dark:text-[#F5D061]">
+                  <div className="font-mono-tabular text-xl font-extrabold text-[#0F2942]">
                     {m.num}
                   </div>
-                  <div className="mt-0.5 text-xs font-bold text-slate-900 dark:text-white">
-                    {m.label}
-                  </div>
-                  <div className="mt-0.5 text-[11px] text-slate-500 dark:text-stone-400">
-                    {m.sub}
-                  </div>
+                  <div className="mt-0.5 text-xs font-bold text-slate-900">{m.label}</div>
+                  <div className="mt-0.5 text-[11px] text-slate-500">{m.sub}</div>
                 </div>
               ))}
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
               {IMPACT_CONTENT.pillars.map((p) => (
-                <div
-                  key={p.index}
-                  className="rounded-2xl border border-slate-900/10 bg-white p-4 dark:border-[#D4AF37]/15 dark:bg-[#12141C]"
-                >
-                  <div className="font-mono-tabular text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
+                <div key={p.index} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="font-mono-tabular text-xs font-semibold text-blue-700">
                     {p.index}
                   </div>
-                  <h4 className="mt-1 font-display text-base font-bold text-slate-950 dark:text-white">
-                    {p.title}
-                  </h4>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-stone-300">
-                    {p.desc}
-                  </p>
+                  <h4 className="mt-1 text-base font-bold text-slate-900">{p.title}</h4>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{p.desc}</p>
                 </div>
               ))}
             </div>
 
-            <h4 className="mt-6 font-display text-lg font-bold text-slate-950 dark:text-white">
-              Hall of Fame &amp; National Milestones
-            </h4>
+            <h4 className="mt-6 text-lg font-bold text-slate-900">Documented 2026 Highlights</h4>
             <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
               {IMPACT_CONTENT.hallOfFame.map((h) => (
-                <div
-                  key={h.title}
-                  className="rounded-2xl border border-slate-900/10 bg-white p-4 dark:border-[#D4AF37]/15 dark:bg-[#12141C]"
-                >
-                  <div className="text-[11px] font-semibold text-amber-800 dark:text-[#F5D061]">
-                    {h.tag}
-                  </div>
-                  <div className="mt-1 font-display text-sm font-bold text-slate-950 dark:text-white">
-                    {h.title}
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-stone-300">
-                    {h.desc}
-                  </p>
+                <div key={h.title} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="text-[11px] font-semibold text-blue-700">{h.tag}</div>
+                  <div className="mt-1 text-sm font-bold text-slate-900">{h.title}</div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{h.desc}</p>
                 </div>
               ))}
             </div>
 
-            <h4 className="mt-6 font-display text-lg font-bold text-slate-950 dark:text-white">
-              Community Voices
-            </h4>
-            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-              {IMPACT_CONTENT.testimonials.map((t) => (
-                <blockquote
-                  key={t.name}
-                  className="rounded-2xl border border-slate-900/10 bg-white p-4 dark:border-[#D4AF37]/15 dark:bg-[#12141C]"
-                >
-                  <p className="text-xs leading-relaxed text-slate-700 dark:text-stone-200">
-                    &quot;{t.quote}&quot;
-                  </p>
-                  <footer className="mt-3 text-xs">
-                    <strong className="text-slate-950 dark:text-[#FDE68A]">{t.name}</strong>
-                    <div className="text-[11px] text-slate-500 dark:text-stone-400">{t.role}</div>
-                  </footer>
-                </blockquote>
-              ))}
-            </div>
+            <blockquote className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="text-xs font-semibold text-blue-700">
+                {IMPACT_CONTENT.guestHighlight.event}
+              </div>
+              <p className="mt-1 text-sm font-semibold text-slate-900">
+                &quot;{IMPACT_CONTENT.guestHighlight.quote}&quot;
+              </p>
+              <footer className="mt-2 text-xs text-slate-600">
+                <strong className="text-slate-900">{IMPACT_CONTENT.guestHighlight.name}</strong> —{' '}
+                {IMPACT_CONTENT.guestHighlight.role}
+              </footer>
+            </blockquote>
           </div>
         </div>
       )}
 
-      {/* MODAL: All Active Competitions */}
+      {/* MODAL: All Open Competitions & Circles */}
       {allEventsOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Active Competitions & Showcases"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm"
+          aria-label="Community Competitions & Circles"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4"
           onClick={() => setAllEventsOpen(false)}
         >
           <div
-            className="w-full max-w-2xl rounded-3xl border border-slate-900/10 bg-[#FAF8F4] p-6 shadow-2xl dark:border-[#D4AF37]/30 dark:bg-[#0B0C10]"
+            className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-900/10 pb-4 dark:border-[#D4AF37]/15">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
-                  Active Competitions &amp; Showcases
+                <h3 className="text-xl font-bold text-slate-900">
+                  Community Competitions &amp; Circles
                 </h3>
-                <p className="mt-1 text-xs text-slate-600 dark:text-stone-300">
-                  Browse active public speaking showcases, debate tournaments, and wellness socials inside the InteractUp ecosystem.
+                <p className="mt-1 text-xs text-slate-600">
+                  Recurring speaking formats, wellness sessions, and problem-solving rounds.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setAllEventsOpen(false)}
-                aria-label="Close competitions list"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-900/5 dark:text-stone-300"
+                aria-label="Close list"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1422,24 +1432,20 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
               {ACTIVE_COMPETITIONS.map((ev) => (
                 <div
                   key={ev.id}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-900/10 bg-white p-4 dark:border-[#D4AF37]/15 dark:bg-[#12141C]"
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
-                      {ev.badge}
-                    </div>
-                    <h4 className="font-display text-base font-bold text-slate-950 dark:text-white">
-                      {ev.title}
-                    </h4>
-                    <p className="mt-1 text-xs text-slate-600 dark:text-stone-300">{ev.desc}</p>
+                    <div className="text-xs font-semibold text-blue-700">{ev.badge}</div>
+                    <h4 className="text-base font-bold text-slate-900">{ev.title}</h4>
+                    <p className="mt-1 text-xs text-slate-600">{ev.desc}</p>
                   </div>
                   <a
                     href={ev.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-4 py-2 text-xs font-bold text-[#050507] accent-gradient-bg"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#163A5C]"
                   >
-                    <span>Register</span>
+                    <span>Join</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
@@ -1449,54 +1455,116 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
         </div>
       )}
 
-      {/* MODAL: Gallery Lightbox */}
+      {/* MODAL: Gallery Lightbox (Media Archive) */}
       {lightboxItem && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={lightboxItem.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 px-4"
           onClick={() => setLightboxItem(null)}
         >
           <div
-            className="w-full max-w-3xl overflow-hidden rounded-3xl border border-[#D4AF37]/30 bg-[#0B0C10] text-white shadow-2xl"
+            className="w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-[#D4AF37]/15 px-6 py-4">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <div>
-                <div className="text-xs font-semibold text-[#F5D061]">{lightboxItem.tag}</div>
-                <h3 className="font-display text-lg font-bold">{lightboxItem.title}</h3>
+                <div className="text-xs font-semibold text-blue-700">{lightboxItem.tag}</div>
+                <h3 className="text-lg font-bold text-slate-900">{lightboxItem.title}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setLightboxItem(null)}
                 aria-label="Close lightbox"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-stone-300 hover:bg-white/10"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="bg-black">
+            <div className="bg-slate-100 p-4 text-center">
               {lightboxItem.type === 'video' ? (
                 <video
                   src={lightboxItem.src}
                   controls
                   autoPlay
                   playsInline
-                  className="max-h-[60vh] w-full object-contain"
+                  className="mx-auto max-h-[60vh] w-full rounded object-contain"
                 />
               ) : (
                 <img
                   src={lightboxItem.src}
                   alt={lightboxItem.title}
                   referrerPolicy="no-referrer"
-                  className="max-h-[60vh] w-full object-contain"
+                  className="mx-auto max-h-[60vh] w-auto rounded object-contain"
                 />
               )}
             </div>
 
-            <div className="px-6 py-4 text-sm text-stone-300">{lightboxItem.desc}</div>
+            <div className="px-6 py-4 text-sm text-slate-600">{lightboxItem.desc}</div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: Enhanced 2026 Event Poster Lightbox with Prev / Next */}
+      {posterLightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={posterLightbox.caption}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4"
+          onClick={() => setPosterLightbox(null)}
+        >
+          <div
+            className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+              <div className="min-w-0 pr-4">
+                <div className="text-[11px] font-semibold text-blue-700">
+                  {posterLightbox.displayDate} · {posterLightbox.category} ({posterIdx + 1}/
+                  {ATTACHED_MEDIA_GALLERY.length})
+                </div>
+                <div className="truncate text-sm font-bold text-slate-900">
+                  {posterLightbox.caption}
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => stepPosterLightbox(-1)}
+                  aria-label="Previous visual"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepPosterLightbox(1)}
+                  aria-label="Next visual"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPosterLightbox(null)}
+                  aria-label="Close lightbox"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+            <div className="overflow-y-auto bg-slate-100 p-4 text-center">
+              <img
+                src={posterLightbox.src}
+                alt={posterLightbox.alt}
+                className="mx-auto max-h-[76vh] w-auto rounded-lg object-contain"
+                referrerPolicy="no-referrer"
+              />
+            </div>
           </div>
         </div>
       )}
@@ -1507,42 +1575,40 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label="Confirm Volunteering Inquiry"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4"
           onClick={() => setVolunteerModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-3xl border border-slate-900/10 bg-[#FAF8F4] p-6 shadow-2xl dark:border-[#D4AF37]/30 dark:bg-[#0B0C10]"
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
-              <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
-                Confirm Volunteering Inquiry
-              </h3>
+              <h3 className="text-xl font-bold text-slate-900">Confirm Volunteering Inquiry</h3>
               <button
                 type="button"
                 onClick={() => setVolunteerModalOpen(false)}
                 aria-label="Close modal"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-900/5 dark:text-stone-300"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p className="mt-2 text-sm text-slate-600 dark:text-stone-300">
-              Are you sure you want to proceed to WhatsApp (+91 83838 48516) to apply for volunteering with the NGO and joining the National Core Committee?
+            <p className="mt-2 text-sm text-slate-600">
+              Proceed to WhatsApp (+91 83838 48516) to inquire about volunteering and Round 1 of the
+              National Core Committee selection process.
             </p>
-            <div className="mt-4 rounded-2xl border border-slate-900/10 bg-white p-4 text-xs text-slate-600 dark:border-[#D4AF37]/15 dark:bg-[#12141C] dark:text-stone-300">
-              <div className="font-semibold text-slate-900 dark:text-white">
-                Pre-filled WhatsApp Message
-              </div>
+            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+              <div className="font-semibold text-slate-900">Pre-filled WhatsApp Message</div>
               <p className="mt-1 italic">
-                &quot;I want to volunteer for the NGO, please let me know if there is any space and also let me know Round 1 of selection process.&quot;
+                &quot;I want to volunteer for the NGO, please let me know if there is any space and
+                also let me know Round 1 of selection process.&quot;
               </p>
             </div>
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setVolunteerModalOpen(false)}
-                className="min-h-[44px] rounded-xl border border-slate-900/15 px-4 py-2 text-xs font-semibold text-slate-700 dark:border-[#D4AF37]/20 dark:text-stone-200"
+                className="min-h-[44px] rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 Cancel
               </button>
@@ -1553,9 +1619,9 @@ export const CommunityEcosystem: React.FC<CommunityEcosystemProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setVolunteerModalOpen(false)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-[#050507] accent-gradient-bg"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#163A5C]"
               >
-                <span>Yes, Proceed to WhatsApp</span>
+                <span>Proceed to WhatsApp</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>

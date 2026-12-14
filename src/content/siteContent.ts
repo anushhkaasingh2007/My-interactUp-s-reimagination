@@ -66,7 +66,7 @@ export const SITE_LINKS = {
 };
 
 export const HERO_CONTENT = {
-  eyebrow: 'GLOBAL & PAN-INDIA ECOSYSTEM • 6,000+ MEMBERS • 45+ CAMPUSES',
+  eyebrow: 'Global & Pan-India Community • 6,000+ Members • 45+ Campuses',
   headline: "YOU DON'T HAVE TO BE GREAT TO START, BUT YOU HAVE TO START TO BE GREAT.",
   subheadline:
     'A 100% free global public speaking & leadership community built for students across every discipline (Engineering, Medical, Law, Management, Commerce, Arts & Sciences), working professionals, and founders to conquer stage fear, master impromptu speaking and debates, execute live industry projects, and connect worldwide.',
@@ -77,15 +77,15 @@ export const HERO_CONTENT = {
       id: 'student',
       title: 'For Students',
       subtitle: 'Free Clubs & Debates',
-      target: '#initiatives',
+      target: 'initiatives',
       description:
-        'Leadership skills, future-ready skills, CV building & interview crack prep, live projects, internships, freelancing opportunities, volunteering opportunities, and resource materials with the latest AI updates.',
+        'Leadership skills, future-ready skills, CV building & interview prep, live projects, internships, freelancing opportunities, volunteering opportunities, and resource materials with the latest AI updates.',
     },
     {
       id: 'college',
       title: 'For Colleges',
       subtitle: 'Campus Chapters',
-      target: '#campus-collab',
+      target: 'partners',
       description:
         'Partner with our National Committees to bring verified campus visibility, student-support R&D, live industry projects, curated internships, and international delegation pathways directly to students across every academic stream on your campus.',
     },
@@ -101,31 +101,31 @@ export const HERO_CONTENT = {
       id: 'companies',
       title: 'For Companies & Brands',
       subtitle: 'Audits & Brand Campaigns',
-      target: '#live-projects',
+      target: 'partners',
       description:
         'Execute Mystery Audits, Fixed Asset & Stock Audits, Pan-India Market Research, Campus Activations, and Managed Corporate Competitions across 45+ cities.',
     },
   ],
-  hologramSlides: [
+  heroSlides: [
     {
-      question: 'Do you want to make friends?',
-      sub: 'Connect with genuine, supportive student builders in curated wellness circles.',
-      image: '/assets/images/hologram_friends.webp',
+      question: 'Pan-India City Meetups & Networking',
+      sub: 'Authentic offline and online chapters uniting students and working professionals across academic streams.',
+      image: '/assets/immersion/imm_0.jpeg',
     },
     {
-      question: 'Want to improve public speaking?',
-      sub: "Crush stage anxiety and speaking fear in Mrs. Shweta Shukla's small-group fluency sessions.",
-      image: '/assets/images/hologram_speaking.webp',
+      question: 'Campus Chapters & Global Pathways',
+      sub: 'Bringing peer leadership circles, international delegations, and interdisciplinary projects to 45+ campuses.',
+      image: '/assets/immersion/imm_2.jpeg',
     },
     {
-      question: 'Ready to eliminate stage fear?',
-      sub: 'Join our weekend active debates, impromptu games, and certified showcases.',
-      image: '/assets/images/hologram_stage.webp',
+      question: 'Cultural Evenings & Open Stage Forums',
+      sub: 'Build stage confidence and authentic bonds through open stage nights, discussions, and community mixers.',
+      image: '/assets/immersion/imm_4.jpeg',
     },
     {
-      question: 'Looking for organic networking?',
-      sub: 'Exchange referrals, operations skills, and build zero-ego career alliances.',
-      image: '/assets/images/hologram_networking.webp',
+      question: 'University Experiential Immersions',
+      sub: 'Multi-day corporate field challenges, strategic mind games, and market simulations in New Delhi.',
+      image: '/assets/immersion/imm_3.jpeg',
     },
   ],
 };
@@ -720,26 +720,26 @@ export const STREAK_LEVELS = [
 
 export const ANNOUNCEMENTS = [
   {
-    tag: 'Active Slots',
-    date: 'May 2026',
-    title: "Mrs. Shukla's Fluency Chapters: Mon/Wed Slots Open",
-    desc: 'Mrs. Shweta Shukla has opened 2 remaining slot allocations for the intensive impromptu speaking and operations coaching batches. Batch sizes are strictly capped at 4 people to maximize diagnostics.',
-    ctaLabel: 'Book Slot Allocation',
-    ctaUrl: SITE_LINKS.fluencyForm,
+    tag: 'Documented Event · 13 Dec 2026',
+    date: '13 December 2026',
+    title: 'The Great Debate: Delimitation & Political Representation',
+    desc: 'Closed parliamentary debate hosted by InteractUp where participants defended opposing arguments across multi-perspective rounds. Winner received an official certificate.',
+    ctaLabel: 'View Events Archive',
+    ctaUrl: '#initiatives',
   },
   {
-    tag: 'Community Update',
-    date: 'May 2026',
-    title: 'Connect Circle: City Chapter Bangalore Meetup',
-    desc: 'Announcing the offline Bangalore Chapter mixer for students and professionals across all streams next weekend. Exchange zero-ego referrals, share CV diagnostics, and build real human support chapters.',
-    ctaLabel: 'Request Invite',
-    ctaUrl: SITE_LINKS.whatsappOfficial,
+    tag: 'Documented Event · 29 Nov 2026',
+    date: '29 November 2026',
+    title: 'Shark Tank: On-the-Spot Product Innovation Challenge',
+    desc: 'Individual innovation challenge with a 5-minute product sprint and 3-minute live pitch, awarding a ₹1,000 cash prize and official participation certificates.',
+    ctaLabel: 'Explore Initiatives',
+    ctaUrl: '#initiatives',
   },
   {
-    tag: 'Global Achievement',
-    date: 'May 2026',
-    title: 'InteractUp Crosses 5,000 Confident Builders',
-    desc: 'We are thrilled to celebrate reaching 5,000 active members in our virtual community! Together, we have solved over 400 business casing outlines and helped 300+ students conquer stage anxiety.',
+    tag: 'Global Summit · Nov 2026',
+    date: '15 November 2026',
+    title: 'International Youth Summit 2026 & BRICS Diplomatic Championship',
+    desc: 'Cross-border delegates and country delegations convened online under the judging of Deepak Shukla (Executive Director, BRICS CCI).',
     ctaLabel: 'Join Official WhatsApp',
     ctaUrl: SITE_LINKS.whatsappOfficial,
   },
@@ -907,15 +907,14 @@ export const COMMITTEE_BENEFITS = [
 
 export const IMPACT_CONTENT = {
   heroTag: 'PAN-INDIA YOUTH & INDUSTRY ECOSYSTEM • 6,000+ MEMBERS',
-  heroTitle: 'WHERE NERVOUS TALKERS BECOME NATIONAL LEADERS.',
+  heroTitle: 'From Nervous Talkers to Confident Stage Leaders.',
   heroLead:
     'InteractUp was founded on a clear institutional mission: eliminate stage anxiety, replace transactional networking with high-trust capability building, and empower students across every academic stream, working professionals, and builders across India.',
   metrics: [
     { num: '6,000+', label: 'Community Members', sub: 'Pan-India across 45+ institutions & cities' },
-    { num: '120+', label: 'National Showcases', sub: 'Impromptu & parliamentary debate formats' },
-    { num: '45+', label: 'Campus Chapters', sub: 'Universities & colleges across all disciplines' },
-    { num: '15,000+', label: 'Verified Connections', sub: 'Zero business-card transactional bias' },
-    { num: '98%', label: 'Confidence Gain', sub: 'Reported within first 3 speaking cohorts' },
+    { num: '45+', label: 'Campus Chapters & Cities', sub: 'Universities & colleges across all disciplines' },
+    { num: '6 Hubs', label: 'Regional Anchors', sub: 'Delhi NCR, Mumbai, Bengaluru, Pune, Kolkata & Tier-2/3' },
+    { num: '13', label: 'Active Ecosystems', sub: 'Soft skills, hard skills, execution & global summits' },
   ],
   pillars: [
     {
@@ -941,44 +940,27 @@ export const IMPACT_CONTENT = {
   ],
   hallOfFame: [
     {
-      tag: 'Flagship Event',
-      title: 'National Inter-College Impromptu Debate Championship',
-      desc: 'Over 1,200 delegates from across 35 campuses competed in spontaneous clash rounds, adjudicated by seasoned debate masters and corporate alumni.',
+      tag: '15 November 2026',
+      title: 'International Youth Summit 2026 (BRICS Diplomatic Championship)',
+      desc: 'Hosted international guests & country delegations across Russia, Saudi Arabia, South Africa, Brazil, China, Egypt, and India under the judging of Deepak Shukla.',
     },
     {
-      tag: 'Community Outreach',
-      title: 'Tier-2 & Tier-3 Equal Expression Fellowship',
-      desc: 'Sponsored 100% free speech coaching and English fluency cohorts for over 850 students from small-town colleges seeking equal placement footing.',
+      tag: '31 October 2026',
+      title: 'BRICS 2026: The De-Dollarization Summit',
+      desc: 'Pan-India diplomatic simulation won by Saudi Arabia (1st: Asmi, Harshit, Anurag), South Africa (2nd: Raseela, Adarsh, Neha), and China (3rd: Sayali, Tanish, Ghiest).',
     },
     {
-      tag: 'Executive Mentorship',
-      title: 'Corporate Leaders Fireside & Casing Conclave',
-      desc: 'Partnered with industry directors and McKinsey/BCG alumni to deliver practical casing masterclasses and boardroom communication simulations.',
+      tag: '29 November 2026',
+      title: 'Shark Tank: On-the-Spot Product Innovation Challenge',
+      desc: 'High-speed individual ideation & pitching format (5 min prep, 3 min pitch) awarding a ₹1,000 cash prize and official participation credentials.',
     },
   ],
-  testimonials: [
-    {
-      initials: 'AS',
-      quote:
-        'In my first semester at university, I shook every time a professor called my name. Four weeks at InteractUp completely rewired my confidence. I ended up placing in a top-bracket role.',
-      name: 'Arjun S.',
-      role: 'Postgraduate Fellow, Class of 2026',
-    },
-    {
-      initials: 'RK',
-      quote:
-        'Most college clubs are about ego and hierarchy. InteractUp is the complete opposite. It is an authentic safe space where people genuinely cheer for your growth.',
-      name: 'Rhea K.',
-      role: 'Undergraduate Leader, Delhi Chapter',
-    },
-    {
-      initials: 'TM',
-      quote:
-        'The Connect Circles saved my mental health during placement season. Having a group of 6,000+ supportive peers behind you makes you unstoppable.',
-      name: 'Tanvi M.',
-      role: 'Core Committee Member',
-    },
-  ],
+  guestHighlight: {
+    quote: 'Building meaningful connections through innovation, trust and global collaboration.',
+    name: 'Deepak Shukla',
+    role: 'Executive Director, BRICS CCI · Ambassador of India, IOEC · B2BRICS Business Ambassador of India',
+    event: 'International Youth Summit 2026 — Chief Guest & Judge',
+  },
 };
 
 export const PORTAL_FORMS = [
@@ -1051,3 +1033,64 @@ export const FAQ_ITEMS: FaqItem[] = [
       'Universities can launch an official InteractUp College Chapter for competitions, skill research, internships, and international delegations, while companies collaborate on national events, youth engagement, market research, and Pan-India live audits.',
   },
 ];
+
+export interface EcosystemHighlight {
+  id: string;
+  channel: 'Unstop' | 'LinkedIn' | 'Instagram' | 'Pan-India Live';
+  category: string;
+  title: string;
+  desc: string;
+  url: string;
+}
+
+export const ECOSYSTEM_HIGHLIGHTS: EcosystemHighlight[] = [
+  {
+    id: 'signal-critical-thinking',
+    channel: 'Unstop',
+    category: 'National Competition',
+    title: 'SIGNAL — National Critical Thinking Competition',
+    desc: 'Online national-level analytical and logical reasoning challenge evaluating real-time decision-making and persuasive articulation under time pressure.',
+    url: SITE_LINKS.linkedin,
+  },
+  {
+    id: 'nexus-hackathon',
+    channel: 'Unstop',
+    category: 'Technology & Innovation',
+    title: 'InteractUp Nexus National Hackathon',
+    desc: 'Multi-round software and product hackathon across web and application tracks connecting student builders to practical digital engineering challenges.',
+    url: SITE_LINKS.linkedin,
+  },
+  {
+    id: 'linkedin-launchpad',
+    channel: 'LinkedIn',
+    category: 'Personal Branding',
+    title: 'LinkedIn Launchpad: Professional Brand Challenge',
+    desc: 'Structured personal branding and industry-writing initiative helping students and freshers build credible digital portfolios and executive presence.',
+    url: SITE_LINKS.linkedinBrandingUrl,
+  },
+  {
+    id: 'inspire-talk-series',
+    channel: 'LinkedIn',
+    category: 'Corporate Masterclasses',
+    title: 'InspireTalk Sessions (Bain, Paytm, Volvo India & CA/CFA)',
+    desc: 'Candid execution sessions led by VPs at Bain & Company and Paytm, HR Lead at Volvo India, tech leads, and finance mentors sharing hiring and case playbooks.',
+    url: SITE_LINKS.linkedin,
+  },
+  {
+    id: 'weekly-speaking-formats',
+    channel: 'Instagram',
+    category: 'Stage Formats',
+    title: 'Mock Press, JAM 2.0, Turncoat & Orator’s Arena',
+    desc: 'Recurring weekend speaking arenas, mock press cross-examinations, and coach-guided fluency rounds led with Mrs. Shweta Shukla to eliminate stage anxiety.',
+    url: SITE_LINKS.instagram,
+  },
+  {
+    id: 'pan-india-live-audits',
+    channel: 'Pan-India Live',
+    category: 'Corporate Execution',
+    title: 'Mystery, Fixed Asset & Stock Audits Across 45+ Cities',
+    desc: 'Structured on-ground retail inspections, asset reconciliation, warehouse verification, and Tier-1/2/3 primary consumer studies executed by trained student teams.',
+    url: SITE_LINKS.whatsappDirect,
+  },
+];
+

@@ -1,30 +1,27 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X, ArrowRight } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, ExternalLink, Search, X } from 'lucide-react';
 import {
-  ANNOUNCEMENTS,
-  COMMITTEE_MEMBERS,
   FAQ_ITEMS,
   INITIATIVES_LIST,
-  LIVE_PROJECT_TRACKS,
+  LIVE_PROJECTS_CITIES,
   PORTAL_FORMS,
 } from '../content/siteContent';
-import { IMMERSION_MIND_GAMES } from '../content/immersionContent';
+import { ATTACHED_EVENTS } from '../content/knowledgeBase';
 import { WorkspaceSectionId } from './SidebarNav';
-
-interface SearchEntry {
-  id: string;
-  title: string;
-  category: string;
-  subtitle: string;
-  section?: WorkspaceSectionId;
-  hash?: string;
-  externalUrl?: string;
-}
 
 interface CommandSearchModalProps {
   open: boolean;
   onClose: () => void;
-  onSelectSection: (id: WorkspaceSectionId, hash?: string) => void;
+  onSelectSection: (id: WorkspaceSectionId) => void;
+}
+
+interface SearchDoc {
+  title: string;
+  subtitle: string;
+  category: string;
+  keywords: string;
+  sectionId?: WorkspaceSectionId;
+  externalUrl?: string;
 }
 
 export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
@@ -33,291 +30,210 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
   onSelectSection,
 }) => {
   const [query, setQuery] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) {
+    if (!open) {
       setQuery('');
-      setTimeout(() => inputRef.current?.focus(), 40);
+      return;
     }
-  }, [open]);
-
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        if (open) onClose();
-      } else if (e.key === 'Escape' && open) {
-        onClose();
-      }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
     };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  const allEntries = useMemo<SearchEntry[]>(() => {
-    const pages: SearchEntry[] = [
+  const docs = useMemo<SearchDoc[]>(() => {
+    const items: SearchDoc[] = [
       {
-        id: 'page-home',
-        title: 'Home Lounge — From Silence to Stage',
-        category: 'Section',
-        subtitle: 'Hero particle stage, live competitions, work promise, pan-India hubs & 13 initiatives',
-        section: 'home',
+        title: 'Initiatives & Achievements',
+        subtitle: '13 Hubs, chronological 2026 event timeline, winners & official event posters',
+        category: 'Page',
+        keywords: 'initiatives achievements timeline brics shark tank debate winners posters',
+        sectionId: 'initiatives',
       },
       {
-        id: 'page-booth',
-        title: '30-Second Speaker Booth, AI Coach & Voiceprint Studio',
-        category: 'Studio',
-        subtitle: 'Practice impromptu speaking, live WPM & filler diagnostics, AI Stage Coach scorecard, Speaker Pass & Voiceprint artwork',
-        section: 'booth',
+        title: 'Partner with Us (Brands & Colleges)',
+        subtitle: 'Pan-India field audits, market research, campus chapters & corporate partnerships',
+        category: 'Page',
+        keywords: 'partner brands companies colleges universities audits research campus chapters',
+        sectionId: 'partners',
       },
       {
-        id: 'page-immersion',
-        title: 'University Immersion Program — New Delhi Edition',
-        category: 'Flagship',
-        subtitle: '2–7 day experiential learning, Real Delhi Market Challenge, mind games & budget estimator',
-        section: 'immersion',
+        title: '30-Second Speaker Booth & Voiceprint Studio',
+        subtitle: 'Practice impromptu speaking free online with real-time pace & Voiceprint export',
+        category: 'Interactive Tool',
+        keywords: 'speaker booth 30s impromptu voiceprint stage fear practice',
+        sectionId: 'booth',
       },
       {
-        id: 'sec-streak',
-        title: 'Streak Arena & LinkedIn Portfolio Builder',
-        category: 'Section',
-        subtitle: '6-tier streak ladder where progress pauses on loss + post generator',
-        section: 'streak',
+        title: 'University Immersion Program — New Delhi',
+        subtitle: '2 to 7 day Delhi campus immersion with corporate audits, workshops & mind games',
+        category: 'Flagship Program',
+        keywords: 'delhi immersion university college program audit mind games',
+        sectionId: 'immersion',
       },
       {
-        id: 'sec-matchmaker',
-        title: 'Circle Matchmaker — Find Your Perfect Circle',
-        category: 'Section',
-        subtitle: '3-question interactive matchmaker for students, founders, and professionals',
-        section: 'matchmaker',
+        title: 'Circle Matchmaker',
+        subtitle: '3-question personalized matchmaker to choose your InteractUp circle',
+        category: 'Interactive Tool',
+        keywords: 'quiz matchmaker circle which club join',
+        sectionId: 'matchmaker',
       },
       {
-        id: 'sec-campus',
-        title: 'College & University Partnerships',
-        category: 'Section',
-        subtitle: 'Launch an official InteractUp College Chapter + 7 campus benefits',
-        section: 'home',
-        hash: '#campus-collab',
-      },
-      {
-        id: 'sec-gallery',
-        title: 'The Live Experience Gallery',
-        category: 'Section',
-        subtitle: 'Leader talks, debate battles, reels & clips, workshops & meetups',
-        section: 'gallery',
-      },
-      {
-        id: 'sec-startup',
-        title: 'Startup Launchpad',
-        category: 'Section',
-        subtitle: 'MVP testing, co-founder matchmaking, pitch deck portal',
-        section: 'startup',
-      },
-      {
-        id: 'sec-nutrients',
-        title: 'Mind Nutrients Peer Intellectual Hub',
-        category: 'Section',
-        subtitle: 'Weekly small-group learning circles on AI, policy, strategy & finance',
-        section: 'nutrients',
-      },
-      {
-        id: 'sec-impact',
-        title: 'Impact & Brand Proof',
-        category: 'Section',
-        subtitle: 'National impact metrics, 4 pillars, Hall of Fame & student testimonials',
-        section: 'impact',
-      },
-      {
-        id: 'sec-portal',
-        title: 'Centralized Application Portal (All 9 Forms)',
-        category: 'Section',
-        subtitle: 'All Google Forms and WhatsApp links in one clean directory',
-        section: 'portal',
+        title: 'Certificate Streak & LinkedIn Builder',
+        subtitle: 'Track streak progress from Bronze 2 to Gold 1 without resetting on loss',
+        category: 'Portfolio',
+        keywords: 'streak certificate portfolio linkedin award',
+        sectionId: 'streak',
       },
     ];
 
-    const initiatives: SearchEntry[] = INITIATIVES_LIST.map((item) => ({
-      id: `init-${item.id}`,
-      title: item.name,
-      category: `Initiative · ${item.categoryLabel}`,
-      subtitle: item.desc,
-      section: 'home',
-      hash: '#initiatives',
-    }));
+    ATTACHED_EVENTS.forEach((evt) => {
+      items.push({
+        title: evt.title,
+        subtitle: `${evt.displayDate} · ${evt.mode}`,
+        category: 'Event Archive',
+        keywords: `${evt.title} ${evt.subtitle} ${evt.displayDate} ${evt.summary} ${
+          evt.winners?.join(' ') || ''
+        } ${evt.delegations?.join(' ') || ''}`,
+        sectionId: 'initiatives',
+      });
+    });
 
-    const projects: SearchEntry[] = LIVE_PROJECT_TRACKS.map((proj) => ({
-      id: `lp-${proj.key}`,
-      title: proj.title,
-      category: 'Live Project',
-      subtitle: `${proj.status} — ${proj.desc}`,
-      section: 'home',
-      hash: '#live-projects',
-    }));
+    INITIATIVES_LIST.forEach((init) => {
+      items.push({
+        title: init.name,
+        subtitle: `${init.categoryLabel} · ${init.cost || 'Free'} — ${init.desc}`,
+        category: 'Initiative',
+        keywords: `${init.name} ${init.kicker} ${init.desc} ${init.categoryLabel}`,
+        sectionId: 'initiatives',
+      });
+    });
 
-    const games: SearchEntry[] = IMMERSION_MIND_GAMES.map((g) => ({
-      id: `mg-${g.title}`,
-      title: g.title,
-      category: 'Immersion Mind Game',
-      subtitle: `${g.focus} (${g.fit}) — ${g.desc}`,
-      section: 'immersion',
-      hash: '#simulations',
-    }));
+    LIVE_PROJECTS_CITIES.forEach((c) => {
+      items.push({
+        title: `${c.name} Hub — Live Projects`,
+        subtitle: c.highlights,
+        category: 'India Footprint',
+        keywords: `${c.name} ${c.role} ${c.highlights} audits projects`,
+        sectionId: 'partners',
+      });
+    });
 
-    const committee: SearchEntry[] = COMMITTEE_MEMBERS.map((m) => ({
-      id: `cm-${m.id}`,
-      title: `${m.name} — ${m.desc}`,
-      category: 'Core Committee',
-      subtitle: `${m.tenure} · ${m.trait}`,
-      section: 'committee',
-    }));
+    FAQ_ITEMS.forEach((faq) => {
+      items.push({
+        title: faq.question,
+        subtitle: faq.answer,
+        category: 'FAQ',
+        keywords: `${faq.question} ${faq.answer}`,
+        sectionId: 'impact',
+      });
+    });
 
-    const announcements: SearchEntry[] = ANNOUNCEMENTS.map((a, idx) => ({
-      id: `ann-${idx}`,
-      title: a.title,
-      category: `Announcement · ${a.date}`,
-      subtitle: a.desc,
-      section: 'announcements',
-    }));
+    PORTAL_FORMS.forEach((form) => {
+      items.push({
+        title: form.name,
+        subtitle: form.desc,
+        category: 'Registration Link',
+        keywords: `${form.name} ${form.desc} apply form register`,
+        externalUrl: form.url,
+      });
+    });
 
-    const faqs: SearchEntry[] = FAQ_ITEMS.map((f, idx) => ({
-      id: `faq-${idx}`,
-      title: f.question,
-      category: 'FAQ',
-      subtitle: f.answer,
-      section: 'home',
-      hash: '#faq',
-    }));
-
-    const forms: SearchEntry[] = PORTAL_FORMS.map((fm, idx) => ({
-      id: `form-${idx}`,
-      title: fm.name,
-      category: 'Application Form',
-      subtitle: fm.desc,
-      externalUrl: fm.url,
-    }));
-
-    return [
-      ...pages,
-      ...initiatives,
-      ...projects,
-      ...games,
-      ...committee,
-      ...announcements,
-      ...faqs,
-      ...forms,
-    ];
+    return items;
   }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return allEntries.slice(0, 14);
-    return allEntries
+    if (!q) return docs.slice(0, 10);
+    return docs
       .filter(
-        (item) =>
-          item.title.toLowerCase().includes(q) ||
-          item.category.toLowerCase().includes(q) ||
-          item.subtitle.toLowerCase().includes(q)
+        (d) =>
+          d.title.toLowerCase().includes(q) ||
+          d.subtitle.toLowerCase().includes(q) ||
+          d.keywords.toLowerCase().includes(q)
       )
-      .slice(0, 18);
-  }, [allEntries, query]);
+      .slice(0, 14);
+  }, [docs, query]);
 
   if (!open) return null;
 
   return (
     <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/50 p-4 pt-16 backdrop-blur-xs sm:pt-24"
       role="dialog"
       aria-modal="true"
       aria-label="Search InteractUp"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-16 sm:pt-24 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-900/10 bg-[#FAF8F4] shadow-2xl dark:border-[#D4AF37]/30 dark:bg-[#0B0C10]"
+        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 border-b border-slate-900/10 px-4 py-3.5 dark:border-[#D4AF37]/15">
-          <Search className="h-5 w-5 text-[#D4AF37]" aria-hidden="true" />
+        <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3.5">
+          <Search className="h-4 w-4 text-slate-400" />
           <input
-            ref={inputRef}
             type="text"
+            autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search initiatives, cities, Speaker Booth, Immersion, FAQ, forms..."
-            className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none dark:text-stone-100 dark:placeholder:text-stone-400"
+            placeholder="Search events, initiatives, brand/college partnerships, forms..."
+            className="flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-900/5 hover:text-slate-900 dark:text-stone-400 dark:hover:bg-[#D4AF37]/10 dark:hover:text-[#FDE68A]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto p-2">
+        <div className="max-h-[60vh] divide-y divide-slate-100 overflow-y-auto">
           {filtered.length === 0 ? (
-            <div className="px-4 py-10 text-center text-sm text-slate-500 dark:text-stone-400">
-              No matching initiatives, sections, or resources found for &quot;{query}&quot;.
+            <div className="px-6 py-10 text-center text-sm text-slate-500">
+              No verified entries matched &ldquo;{query}&rdquo;. Try searching BRICS, Shark Tank, Partner, or Speaker Booth.
             </div>
           ) : (
-            <ul className="divide-y divide-slate-900/5 dark:divide-[#D4AF37]/10">
-              {filtered.map((item) => (
-                <li key={item.id}>
-                  {item.externalUrl ? (
-                    <a
-                      href={item.externalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={onClose}
-                      className="flex min-h-[48px] items-center justify-between gap-4 rounded-xl px-3.5 py-2.5 text-left transition-colors hover:bg-slate-900/5 dark:hover:bg-[#D4AF37]/10"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
-                          {item.category}
-                        </div>
-                        <div className="truncate text-sm font-semibold text-slate-900 dark:text-stone-100">
-                          {item.title}
-                        </div>
-                        <div className="truncate text-xs text-slate-600 dark:text-stone-400">
-                          {item.subtitle}
-                        </div>
-                      </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        if (item.section) onSelectSection(item.section, item.hash);
-                      }}
-                      className="flex min-h-[48px] w-full items-center justify-between gap-4 rounded-xl px-3.5 py-2.5 text-left transition-colors hover:bg-slate-900/5 dark:hover:bg-[#D4AF37]/10"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-amber-800 dark:text-[#F5D061]">
-                          {item.category}
-                        </div>
-                        <div className="truncate text-sm font-semibold text-slate-900 dark:text-stone-100">
-                          {item.title}
-                        </div>
-                        <div className="truncate text-xs text-slate-600 dark:text-stone-400">
-                          {item.subtitle}
-                        </div>
-                      </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
+            filtered.map((item, idx) => (
+              <div key={idx} className="px-4 py-2">
+                {item.externalUrl ? (
+                  <a
+                    href={item.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={onClose}
+                    className="flex items-center justify-between gap-4 rounded-xl px-3 py-2.5 transition-colors hover:bg-slate-50"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold text-blue-700">{item.category}</div>
+                      <div className="truncate text-sm font-bold text-slate-900">{item.title}</div>
+                      <div className="truncate text-xs text-slate-600">{item.subtitle}</div>
+                    </div>
+                    <ExternalLink className="h-4 w-4 shrink-0 text-slate-400" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (item.sectionId) onSelectSection(item.sectionId);
+                      onClose();
+                    }}
+                    className="flex w-full items-center justify-between gap-4 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-slate-50"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold text-blue-700">{item.category}</div>
+                      <div className="truncate text-sm font-bold text-slate-900">{item.title}</div>
+                      <div className="truncate text-xs text-slate-600">{item.subtitle}</div>
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
+                  </button>
+                )}
+              </div>
+            ))
           )}
-        </div>
-
-        <div className="flex items-center justify-between border-t border-slate-900/10 px-4 py-2 text-xs text-slate-500 dark:border-[#D4AF37]/15 dark:text-stone-400">
-          <span>All InteractUp sections, 13 initiatives, cities, committee &amp; FAQs indexed</span>
-          <span className="font-mono-tabular">ESC to close</span>
         </div>
       </div>
     </div>

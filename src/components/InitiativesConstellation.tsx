@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { INITIATIVES_LIST, InitiativeItem } from '../content/siteContent';
-import { playStageChime } from '../utils/stageAudio';
 
 const FILTER_TABS: { key: 'all' | InitiativeItem['category']; label: string }[] = [
   { key: 'all', label: 'All Initiatives (13)' },
@@ -47,63 +46,52 @@ export const InitiativesConstellation: React.FC = () => {
   return (
     <section
       id="initiatives"
-      className="border-b border-slate-900/10 bg-[#FAF8F4] py-16 dark:border-[#D4AF37]/15 dark:bg-[#050507] sm:py-20"
+      className="border-b border-slate-200 bg-white py-16 sm:py-20"
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
-          <p className="text-xs font-semibold tracking-wider text-amber-800 dark:text-[#F5D061]">
-            13+ Specialized Ecosystems
+          <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+            13 Specialized Ecosystems
           </p>
-          <h2 className="mt-2 font-display text-[1.625rem] leading-[1.12] font-extrabold tracking-tight text-slate-950 text-balance dark:text-white sm:text-4xl">
-            EVERYTHING UNDER ONE{' '}
-            <span className="font-editorial font-normal italic accent-gradient-text text-[1.15em]">
-              ROOF
-            </span>
+          <h2 className="mt-2 text-2xl leading-[1.15] font-extrabold tracking-tight text-slate-900 text-balance sm:text-4xl">
+            Everything Under <span className="text-blue-700">One Roof</span>
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-stone-300">
-            From conquering stage fear and financial valuation to live industry projects and global exchanges—every initiative is built for holistic growth.
+          <p className="mt-3 text-base leading-relaxed text-slate-600">
+            From conquering stage fear and financial valuation to live industry projects and global exchanges—every initiative is structured for practical capability building.
           </p>
         </div>
 
-        {/* Interactive Gold Voice-Wave Constellation of the 13 Initiatives */}
-        <div className="mt-10 overflow-hidden rounded-3xl border border-slate-900/10 bg-[#050507] p-5 text-white dark:border-[#D4AF37]/25 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D4AF37]/15 pb-4">
+        {/* Clean Corporate Program Roadmap */}
+        <div className="mt-10 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
-              <h3 className="font-display text-lg font-bold text-white">
-                01. The 13-Initiative Constellation
+              <h3 className="text-lg font-bold text-slate-900">
+                01. The 13-Initiative Roadmap
               </h3>
-              <p className="text-xs text-stone-300">
-                Select any star node along the voice wave to inspect the initiative pathway.
+              <p className="text-xs text-slate-500">
+                Select any node to inspect the initiative pathway and application link.
               </p>
             </div>
-            <div className="text-xs text-stone-300">
+            <div className="text-xs text-slate-600">
               <span>{activeStar.kicker}</span>
-              <span className="mx-2 text-stone-500" aria-hidden="true">·</span>
-              <span className="text-[#F5D061] font-semibold">{activeStar.cost || 'Free'}</span>
+              <span className="mx-2 text-slate-300" aria-hidden="true">·</span>
+              <span className="font-semibold text-blue-700">{activeStar.cost || 'Free'}</span>
             </div>
           </div>
 
           <div className="mt-4 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
-            <div className="min-w-0 lg:col-span-8">
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 lg:col-span-8">
               <svg
                 viewBox="-15 0 1030 300"
                 className="h-auto w-full"
                 role="img"
-                aria-label="Interactive constellation connecting all 13 InteractUp initiatives"
+                aria-label="Interactive roadmap connecting all 13 InteractUp initiatives"
               >
-                <defs>
-                  <linearGradient id="constellationGoldWave" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#FDE68A" />
-                    <stop offset="50%" stopColor="#F5D061" />
-                    <stop offset="100%" stopColor="#D4AF37" />
-                  </linearGradient>
-                </defs>
                 <path
                   d={constellationPath}
                   fill="none"
-                  stroke="url(#constellationGoldWave)"
+                  stroke="#BFDBFE"
                   strokeWidth="2.4"
-                  opacity="0.6"
                 />
                 {INITIATIVES_LIST.map((item, idx) => {
                   const [cx, cy] = CONSTELLATION_COORDS[idx] || [500, 150];
@@ -116,14 +104,10 @@ export const InitiativesConstellation: React.FC = () => {
                       tabIndex={0}
                       aria-label={`Inspect ${item.name} initiative`}
                       className="cursor-pointer focus:outline-none"
-                      onClick={() => {
-                        playStageChime('star');
-                        setSelectedId(item.id);
-                      }}
+                      onClick={() => setSelectedId(item.id)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          playStageChime('star');
                           setSelectedId(item.id);
                         }
                       }}
@@ -131,24 +115,24 @@ export const InitiativesConstellation: React.FC = () => {
                       <circle
                         cx={cx}
                         cy={cy}
-                        r={isSelected ? 18 : 11}
-                        fill={isSelected ? '#FDE68A' : '#D4AF37'}
-                        opacity={isMatch ? (isSelected ? 0.25 : 0.12) : 0.04}
+                        r={isSelected ? 16 : 10}
+                        fill={isSelected ? '#1D4ED8' : '#3B82F6'}
+                        opacity={isMatch ? (isSelected ? 0.18 : 0.08) : 0.03}
                       />
                       <circle
                         cx={cx}
                         cy={cy}
                         r={isSelected ? 8 : 5.5}
-                        fill={isSelected ? '#FDE68A' : isMatch ? '#D4AF37' : '#57534E'}
-                        stroke="#050507"
+                        fill={isSelected ? '#0F2942' : isMatch ? '#1D4ED8' : '#CBD5E1'}
+                        stroke="#FFFFFF"
                         strokeWidth="2"
                       />
                       <text
                         x={cx}
                         y={idx % 2 === 0 ? cy + 24 : cy - 16}
                         textAnchor="middle"
-                        className="fill-stone-300 text-[10px] font-medium"
-                        opacity={isMatch ? 0.95 : 0.35}
+                        className="fill-slate-700 text-[10px] font-semibold"
+                        opacity={isMatch ? 1 : 0.35}
                       >
                         {item.name.length > 18 ? `${item.name.slice(0, 16)}…` : item.name}
                       </text>
@@ -158,14 +142,14 @@ export const InitiativesConstellation: React.FC = () => {
               </svg>
             </div>
 
-            <div className="min-w-0 rounded-2xl border border-[#D4AF37]/25 bg-[#0B0C10] p-5 lg:col-span-4">
-              <div className="text-xs font-medium text-[#F5D061]">
+            <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-4">
+              <div className="text-xs font-semibold text-blue-700">
                 {activeStar.categoryLabel} · {activeStar.duration || 'Active'}
               </div>
-              <h3 className="mt-1.5 font-display text-xl font-bold text-white">
+              <h3 className="mt-1.5 text-xl font-bold text-slate-900">
                 {activeStar.name}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-stone-300">
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 {activeStar.desc}
               </p>
               {activeStar.applyUrl && (
@@ -173,7 +157,7 @@ export const InitiativesConstellation: React.FC = () => {
                   href={activeStar.applyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-[#050507] accent-gradient-bg"
+                  className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#163A5C]"
                 >
                   <span>Join / Apply</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -198,10 +182,10 @@ export const InitiativesConstellation: React.FC = () => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(tab.key)}
-                className={`min-h-[44px] whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+                className={`min-h-[44px] whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   active
-                    ? 'text-[#050507] font-bold accent-gradient-bg'
-                    : 'border border-slate-900/15 bg-white text-slate-700 hover:bg-slate-900/5 dark:border-[#D4AF37]/20 dark:bg-[#0B0C10] dark:text-stone-200 dark:hover:bg-[#D4AF37]/10'
+                    ? 'bg-[#0F2942] text-white'
+                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-600 hover:bg-white'
                 }`}
               >
                 {tab.label}
@@ -216,31 +200,31 @@ export const InitiativesConstellation: React.FC = () => {
             <article
               key={item.id}
               onClick={() => setSelectedId(item.id)}
-              className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-150 hover:-translate-y-0.5 dark:bg-[#0B0C10] ${
+              className={`group flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-150 ${
                 selectedId === item.id
-                  ? 'border-amber-600 dark:border-[#F5D061]'
-                  : 'border-slate-900/10 dark:border-[#D4AF37]/15'
+                  ? 'border-blue-700 shadow-sm'
+                  : 'border-slate-200 hover:border-slate-300'
               }`}
             >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#050507]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
                 <img
                   src={item.image}
                   alt={item.name}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-                <div className="absolute bottom-3 left-4 right-4 text-xs font-medium text-[#FDE68A]">
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent" />
+                <div className="absolute bottom-3 left-4 right-4 text-xs font-semibold text-white">
                   {item.kicker}
                 </div>
               </div>
 
               <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
-                  <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-stone-400">
-                    <span>{item.categoryLabel}</span>
+                  <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <span className="font-semibold text-blue-700">{item.categoryLabel}</span>
                     {item.cost && (
                       <>
                         <span aria-hidden="true">·</span>
@@ -248,22 +232,22 @@ export const InitiativesConstellation: React.FC = () => {
                       </>
                     )}
                   </div>
-                  <h3 className="mt-1.5 font-display text-lg font-bold text-slate-950 dark:text-white">
+                  <h3 className="mt-1.5 text-lg font-bold text-slate-900">
                     {item.name}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-stone-300">
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
                     {item.desc}
                   </p>
                 </div>
 
                 {item.applyUrl && (
-                  <div className="mt-4 pt-3 border-t border-slate-900/5 dark:border-[#D4AF37]/10">
+                  <div className="mt-4 border-t border-slate-100 pt-3">
                     <a
                       href={item.applyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-amber-800 hover:underline dark:text-[#F5D061]"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline"
                     >
                       <span>Register / Connect</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

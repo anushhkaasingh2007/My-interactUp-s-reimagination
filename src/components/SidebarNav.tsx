@@ -1,31 +1,29 @@
 import React from 'react';
 import {
-  Home,
-  Mic,
-  GraduationCap,
-  Images,
-  Trophy,
-  Compass,
-  Megaphone,
-  Users,
-  Rocket,
-  Brain,
   Award,
+  Brain,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
   FolderOpen,
-  PanelLeftClose,
-  PanelLeftOpen,
+  GraduationCap,
+  Handshake,
+  Home,
+  Images,
+  Layers,
+  Megaphone,
+  MessageSquare,
+  Mic,
+  Rocket,
   Search,
-  Sun,
-  Moon,
-  ExternalLink,
-  Sparkles,
-  Volume2,
-  VolumeX,
+  Users,
+  X,
 } from 'lucide-react';
-import { SITE_LINKS } from '../content/siteContent';
 
 export type WorkspaceSectionId =
   | 'home'
+  | 'initiatives'
+  | 'partners'
   | 'immersion'
   | 'booth'
   | 'gallery'
@@ -38,148 +36,130 @@ export type WorkspaceSectionId =
   | 'impact'
   | 'portal';
 
-export interface AsideNavItem {
+export interface WorkspaceNavItem {
   id: WorkspaceSectionId;
   label: string;
-  sub: string;
+  subtitle: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
-export const ASIDE_ITEMS: AsideNavItem[] = [
-  { id: 'home', label: 'Home Lounge', sub: 'Overview, Cities & 13 Hubs', icon: Home },
-  { id: 'immersion', label: 'Immersion', sub: 'New Delhi Flagship', icon: GraduationCap },
-  { id: 'booth', label: 'Speak Booth', sub: '30s + Voiceprint', icon: Mic },
-  { id: 'gallery', label: 'Event Gallery', sub: 'Archive & Reels', icon: Images },
-  { id: 'streak', label: 'Streak Arena', sub: 'Ladder & LinkedIn', icon: Trophy },
-  { id: 'matchmaker', label: 'Circle Matches', sub: '3-Step Quiz', icon: Compass },
-  { id: 'announcements', label: 'Announcements', sub: 'Live Updates', icon: Megaphone },
-  { id: 'committee', label: 'Core Committee', sub: 'Leaders & Charter', icon: Users },
-  { id: 'startup', label: 'Startup Launch', sub: 'MVP & Pitching', icon: Rocket },
-  { id: 'nutrients', label: 'Mind Nutrients', sub: 'Peer Micro-Learning', icon: Brain },
-  { id: 'impact', label: 'Impact & Brand', sub: 'Metrics, Proof & FAQ', icon: Award },
-  { id: 'portal', label: 'Application Portal', sub: 'All 9 Forms & Links', icon: FolderOpen },
+export const WORKSPACE_NAV_ITEMS: WorkspaceNavItem[] = [
+  { id: 'home', label: 'Overview', subtitle: 'Community, Cities & Impact', icon: Home },
+  { id: 'initiatives', label: 'Initiatives & Achievements', subtitle: '13 Hubs, Timeline & Gallery', icon: Layers },
+  { id: 'partners', label: 'Partner with Us', subtitle: 'Brands & Colleges', icon: Handshake },
+  { id: 'immersion', label: 'University Immersion', subtitle: 'New Delhi Flagship', icon: GraduationCap },
+  { id: 'booth', label: 'Speaker Booth', subtitle: '30s Practice & Voiceprint', icon: Mic },
+  { id: 'gallery', label: 'Media & Talks', subtitle: 'Leader Sessions & Events', icon: Images },
+  { id: 'streak', label: 'Streak & Portfolio', subtitle: 'Certificates & LinkedIn', icon: Award },
+  { id: 'matchmaker', label: 'Circle Matchmaker', subtitle: 'Find Your Group', icon: Compass },
+  { id: 'announcements', label: 'Updates', subtitle: 'Verified Announcements', icon: Megaphone },
+  { id: 'committee', label: 'Core Committee', subtitle: 'Leadership & Charter', icon: Users },
+  { id: 'startup', label: 'Startup Launchpad', subtitle: 'MVP & Pitching', icon: Rocket },
+  { id: 'nutrients', label: 'Mind Nutrients', subtitle: 'Weekly Peer Learning', icon: Brain },
+  { id: 'impact', label: 'Mission & FAQ', subtitle: 'Pillars & Answers', icon: Award },
+  { id: 'portal', label: 'Application Portal', subtitle: 'All 9 Forms & Links', icon: FolderOpen },
 ];
 
 interface SidebarNavProps {
   activeSection: WorkspaceSectionId;
+  onSelectSection: (id: WorkspaceSectionId) => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
-  onSelectSection: (id: WorkspaceSectionId) => void;
-  theme: 'dark' | 'light';
-  onToggleTheme: () => void;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
   onOpenSearch: () => void;
   onOpenChat: () => void;
-  soundEnabled: boolean;
-  onToggleSound: () => void;
 }
 
 export const SidebarNav: React.FC<SidebarNavProps> = ({
   activeSection,
+  onSelectSection,
   collapsed,
   onToggleCollapse,
-  onSelectSection,
-  theme,
-  onToggleTheme,
+  mobileOpen,
+  onCloseMobile,
   onOpenSearch,
   onOpenChat,
-  soundEnabled,
-  onToggleSound,
 }) => {
-  return (
-    <aside
-      aria-label="InteractUp Workspace Navigation"
-      className={`sticky top-0 z-30 hidden h-dvh shrink-0 flex-col overflow-hidden border-r border-slate-900/10 bg-[#FAF8F4] transition-[width] duration-200 dark:border-[#D4AF37]/15 dark:bg-[#050507] lg:flex ${
-        collapsed ? 'w-[78px]' : 'w-[280px]'
-      }`}
-    >
-      {/* Top Brand + Collapse */}
-      <div
-        className={`flex h-16 shrink-0 items-center border-b border-slate-900/10 dark:border-[#D4AF37]/15 ${
-          collapsed ? 'justify-center px-2' : 'justify-between gap-2 px-3.5'
-        }`}
-      >
+  const handleSelect = (id: WorkspaceSectionId) => {
+    onSelectSection(id);
+    onCloseMobile();
+  };
+
+  const navContent = (isMobileDrawer = false) => (
+    <div className="flex h-full flex-col bg-white text-slate-900">
+      <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-4">
         <button
           type="button"
-          onClick={() => onSelectSection('home')}
-          aria-label="InteractUp Home Lounge"
-          className="flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+          onClick={() => handleSelect('home')}
+          className="flex items-center gap-2.5 text-left focus:outline-none"
+          aria-label="InteractUp Overview"
         >
           <img
             src="/assets/images/logo.png"
             alt="InteractUp Logo"
-            className="h-8 w-8 shrink-0 rounded-lg object-contain"
-            referrerPolicy="no-referrer"
+            className="h-8 w-8 rounded-lg border border-slate-200 bg-white object-contain"
           />
-          {!collapsed && (
-            <span className="font-display text-[15px] font-extrabold tracking-normal text-slate-950 whitespace-nowrap dark:text-white">
-              INTERACT<span className="accent-gradient-text">UP</span>
+          {(!collapsed || isMobileDrawer) && (
+            <span className="text-base font-extrabold tracking-tight text-[#0F2942]">
+              INTERACT<span className="text-blue-700">UP</span>
             </span>
           )}
         </button>
 
-        {!collapsed && (
+        {isMobileDrawer ? (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Close navigation menu"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        ) : (
           <button
             type="button"
             onClick={onToggleCollapse}
-            aria-label="Collapse sidebar"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-900/5 hover:text-slate-950 dark:text-stone-400 dark:hover:bg-[#D4AF37]/10 dark:hover:text-[#F5D061]"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
           >
-            <PanelLeftClose className="h-4 w-4" />
+            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
         )}
       </div>
 
-      {collapsed && (
-        <div className="flex shrink-0 justify-center pt-2">
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-900/5 hover:text-slate-950 dark:text-stone-400 dark:hover:bg-[#D4AF37]/10 dark:hover:text-[#F5D061]"
-          >
-            <PanelLeftOpen className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-
-      {/* Scrollable Section List (automatically fills available vertical space) */}
-      <nav aria-label="Section Switcher" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2.5 py-2.5">
-        {ASIDE_ITEMS.map((item) => {
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2.5 py-2" aria-label="Section Switcher">
+        {WORKSPACE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeSection === item.id;
           return (
             <button
               key={item.id}
               type="button"
-              onClick={() => onSelectSection(item.id)}
-              title={collapsed ? item.label : undefined}
-              className={`group flex min-h-[42px] w-full items-center gap-3 rounded-xl px-3 py-1.5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+              onClick={() => handleSelect(item.id)}
+              title={collapsed && !isMobileDrawer ? item.label : undefined}
+              className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors ${
                 isActive
-                  ? 'bg-slate-900 text-white dark:bg-[#D4AF37]/15 dark:text-[#FDE68A] dark:ring-1 dark:ring-[#D4AF37]/40'
-                  : 'text-slate-700 hover:bg-slate-900/5 hover:text-slate-950 dark:text-stone-300 dark:hover:bg-white/5 dark:hover:text-white'
+                  ? 'bg-[#0F2942] text-white'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
               <Icon
                 className={`h-4 w-4 shrink-0 ${
-                  isActive
-                    ? 'text-[#F5D061]'
-                    : 'text-slate-500 group-hover:text-slate-900 dark:text-stone-400 dark:group-hover:text-[#F5D061]'
+                  isActive ? 'text-white' : 'text-slate-500 group-hover:text-blue-700'
                 }`}
               />
-              {!collapsed && (
+              {(!collapsed || isMobileDrawer) && (
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-xs font-semibold leading-tight">
+                  <div className="truncate text-[13px] font-semibold leading-tight">
                     {item.label}
                   </div>
                   <div
-                    className={`truncate text-[10px] leading-tight mt-0.5 ${
-                      isActive
-                        ? 'text-slate-300 dark:text-[#F5D061]/80'
-                        : 'text-slate-500 dark:text-stone-500'
+                    className={`mt-0.5 truncate text-[11px] leading-tight ${
+                      isActive ? 'text-slate-200' : 'text-slate-400'
                     }`}
                   >
-                    {item.sub}
+                    {item.subtitle}
                   </div>
                 </div>
               )}
@@ -188,77 +168,65 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
         })}
       </nav>
 
-      {/* Bottom Controls (always anchored cleanly inside viewport) */}
-      <div className="shrink-0 space-y-1.5 border-t border-slate-900/10 p-2.5 dark:border-[#D4AF37]/15">
-        <div className={`grid gap-1.5 ${collapsed ? 'grid-cols-1' : 'grid-cols-2'}`}>
+      <div className="shrink-0 border-t border-slate-200 bg-white p-3">
+        <div className={`grid gap-2 ${collapsed && !isMobileDrawer ? 'grid-cols-1' : 'grid-cols-2'}`}>
           <button
             type="button"
-            onClick={onOpenChat}
-            title="Ask Stage Guide AI"
-            className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-amber-600/25 bg-amber-500/10 px-2.5 text-xs font-semibold text-amber-900 hover:bg-amber-500/15 dark:border-[#D4AF37]/30 dark:bg-[#D4AF37]/10 dark:text-[#FDE68A] dark:hover:bg-[#D4AF37]/20"
+            onClick={() => {
+              onOpenChat();
+              onCloseMobile();
+            }}
+            className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-[#0F2942] hover:border-blue-600 hover:bg-blue-50"
+            title="Stage Concierge"
           >
-            <Sparkles className="h-4 w-4 shrink-0 text-[#D4AF37]" aria-hidden="true" />
-            {!collapsed && <span className="truncate">AI Guide</span>}
+            <MessageSquare className="h-3.5 w-3.5 text-blue-700" />
+            {(!collapsed || isMobileDrawer) && <span>Concierge</span>}
           </button>
 
           <button
             type="button"
-            onClick={onOpenSearch}
-            title="Search (Ctrl+K)"
-            className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-900/10 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-900/5 dark:border-[#D4AF37]/20 dark:text-stone-300 dark:hover:bg-[#D4AF37]/10"
+            onClick={() => {
+              onOpenSearch();
+              onCloseMobile();
+            }}
+            className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:border-blue-600 hover:text-blue-700"
+            title="Search site"
           >
-            <Search className="h-4 w-4 shrink-0 text-[#D4AF37]" aria-hidden="true" />
-            {!collapsed && <span className="truncate">Search</span>}
-          </button>
-        </div>
-
-        <div className={`grid gap-1.5 ${collapsed ? 'grid-cols-1' : 'grid-cols-2'}`}>
-          <button
-            type="button"
-            onClick={onToggleSound}
-            title={soundEnabled ? 'Mute stage chimes' : 'Enable stage chimes'}
-            aria-label={soundEnabled ? 'Mute stage chimes' : 'Enable stage chimes'}
-            className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-900/10 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-900/5 dark:border-[#D4AF37]/20 dark:text-stone-300 dark:hover:bg-[#D4AF37]/10"
-          >
-            {soundEnabled ? (
-              <Volume2 className="h-4 w-4 shrink-0 text-[#D4AF37]" aria-hidden="true" />
-            ) : (
-              <VolumeX className="h-4 w-4 shrink-0 text-stone-400" aria-hidden="true" />
-            )}
-            {!collapsed && (
-              <span className="truncate">{soundEnabled ? 'Audio On' : 'Muted'}</span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            title={theme === 'dark' ? 'Switch to Light Ivory' : 'Switch to Obsidian Gold'}
-            aria-label={theme === 'dark' ? 'Switch to Light Ivory' : 'Switch to Obsidian Gold'}
-            className="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-slate-900/10 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-900/5 dark:border-[#D4AF37]/20 dark:text-stone-300 dark:hover:bg-[#D4AF37]/10"
-          >
-            {theme === 'dark' ? (
-              <Sun className="h-4 w-4 shrink-0 text-[#F5D061]" aria-hidden="true" />
-            ) : (
-              <Moon className="h-4 w-4 shrink-0 text-slate-700" aria-hidden="true" />
-            )}
-            {!collapsed && (
-              <span className="truncate">{theme === 'dark' ? 'Ivory' : 'Obsidian'}</span>
-            )}
+            <Search className="h-3.5 w-3.5" />
+            {(!collapsed || isMobileDrawer) && <span>Search</span>}
           </button>
         </div>
-
-        <a
-          href={SITE_LINKS.teamLogin}
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Team Login"
-          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-3 text-xs font-bold text-[#050507] accent-gradient-bg shadow-sm transition-transform hover:scale-[1.01]"
-        >
-          <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {!collapsed && <span>Team Login</span>}
-        </a>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 hidden border-r border-slate-200 bg-white transition-[width] duration-200 lg:block ${
+          collapsed ? 'w-[76px]' : 'w-[264px]'
+        }`}
+        aria-label="InteractUp Workspace Navigation"
+      >
+        {navContent(false)}
+      </aside>
+
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile Navigation"
+        >
+          <div
+            className="fixed inset-0 bg-slate-900/50"
+            onClick={onCloseMobile}
+          />
+          <div className="relative z-10 h-full w-72 max-w-[85vw] border-r border-slate-200 bg-white shadow-xl">
+            {navContent(true)}
+          </div>
+        </div>
+      )}
+    </>
   );
 };

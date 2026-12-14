@@ -5,7 +5,6 @@ import { SidebarNav, WorkspaceSectionId } from './components/SidebarNav';
 import { Navbar } from './components/Navbar';
 import { CommandSearchModal } from './components/CommandSearchModal';
 import { StageConciergeDrawer } from './components/StageConciergeDrawer';
-import { VoiceWaveSpine } from './components/VoiceWaveSpine';
 import { HeroParticleStage } from './components/HeroParticleStage';
 import { LiveProjectsIndiaMap } from './components/LiveProjectsIndiaMap';
 import { InitiativesConstellation } from './components/InitiativesConstellation';
@@ -13,6 +12,8 @@ import { StreakAndPortfolio } from './components/StreakAndPortfolio';
 import { SpeakerBooth } from './components/SpeakerBooth';
 import { CommunityEcosystem, CommunityViewMode } from './components/CommunityEcosystem';
 import { ImmersionPage } from './components/ImmersionPage';
+import { PartnershipsPage } from './components/PartnershipsPage';
+import { InitiativesAchievementsPage } from './components/InitiativesAchievementsPage';
 import { Footer } from './components/Footer';
 import {
   COMMITTEE_MEMBERS,
@@ -20,18 +21,13 @@ import {
   HERO_CONTENT,
   INITIATIVES_LIST,
 } from './content/siteContent';
-import {
-  DELHI_FEATURED_MONUMENTS,
-  IMMERSION_HERO,
-} from './content/immersionContent';
-import {
-  isStageSoundEnabled,
-  playStageChime,
-  setStageSoundEnabled,
-} from './utils/stageAudio';
+import { DELHI_FEATURED_MONUMENTS, IMMERSION_HERO } from './content/immersionContent';
+import { ATTACHED_MEDIA_GALLERY } from './content/knowledgeBase';
 
 const VALID_SECTIONS: WorkspaceSectionId[] = [
   'home',
+  'initiatives',
+  'partners',
   'immersion',
   'booth',
   'gallery',
@@ -48,6 +44,8 @@ const VALID_SECTIONS: WorkspaceSectionId[] = [
 function deriveInitialSection(): WorkspaceSectionId {
   if (typeof window === 'undefined') return 'home';
   const r = normalizeRoute(window.location.pathname);
+  if (r === '/initiatives') return 'initiatives';
+  if (r === '/partners') return 'partners';
   if (r === '/booth') return 'booth';
   if (r === '/immersion' || r === '/immersion.html') return 'immersion';
 
@@ -61,6 +59,8 @@ function deriveInitialSection(): WorkspaceSectionId {
 }
 
 function sectionToSeoRoute(section: WorkspaceSectionId): AppRoute {
+  if (section === 'initiatives') return '/initiatives';
+  if (section === 'partners') return '/partners';
   if (section === 'booth') return '/booth';
   if (section === 'immersion') return '/immersion.html';
   return '/';
@@ -69,32 +69,13 @@ function sectionToSeoRoute(section: WorkspaceSectionId): AppRoute {
 export default function App() {
   const [activeSection, setActiveSection] = useState<WorkspaceSectionId>(deriveInitialSection);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof window === 'undefined') return 'dark';
-    const saved = window.localStorage.getItem('interactup_theme');
-    return saved === 'light' ? 'light' : 'dark';
-  });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [voiceEnergy, setVoiceEnergy] = useState(0.15);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => isStageSoundEnabled());
-
-  const handleToggleSound = useCallback(() => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      setStageSoundEnabled(next);
-      if (next) {
-        playStageChime('star');
-      }
-      return next;
-    });
-  }, []);
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
-    window.localStorage.setItem('interactup_theme', theme);
-  }, [theme]);
+    document.documentElement.classList.remove('dark');
+  }, []);
 
   useEffect(() => {
     const route = sectionToSeoRoute(activeSection);
@@ -141,13 +122,14 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Preload Core Committee portraits, hero slides, initiatives, gallery, and immersion images immediately after mount
+  // Preload all key visual assets immediately on mount
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const urls = Array.from(
       new Set(
         [
-          ...HERO_CONTENT.hologramSlides.map((s) => s.image),
+          ...ATTACHED_MEDIA_GALLERY.map((g) => g.src),
+          ...HERO_CONTENT.heroSlides.map((s) => s.image),
           ...COMMITTEE_MEMBERS.map((m) => m.image),
           ...INITIATIVES_LIST.map((i) => i.image),
           ...GALLERY_ITEMS.filter((g) => g.type === 'image').map((g) => g.src),
@@ -177,7 +159,9 @@ export default function App() {
     setActiveSection(id);
 
     let nextUrl = '/';
-    if (id === 'booth') nextUrl = '/booth';
+    if (id === 'initiatives') nextUrl = '/initiatives';
+    else if (id === 'partners') nextUrl = '/partners';
+    else if (id === 'booth') nextUrl = '/booth';
     else if (id === 'immersion') nextUrl = '/immersion.html';
     else if (id === 'home') nextUrl = hash ? `/${hash}` : '/';
     else nextUrl = `/#${id}`;
@@ -201,50 +185,46 @@ export default function App() {
   ).includes(activeSection);
 
   return (
-    <div className="flex min-h-screen bg-[#FAF8F4] text-slate-900 dark:bg-[#050507] dark:text-stone-50">
+    <div className="flex min-h-screen bg-slate-50 text-slate-900">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-[#050507] accent-gradient-bg"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#0F2942] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
       >
         Skip to main content
       </a>
 
-      {/* Left Collapsible Workspace Navigation Rail (lg+) */}
       <SidebarNav
         activeSection={activeSection}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
         onSelectSection={(id) => handleSelectSection(id)}
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenChat={() => setChatOpen(true)}
-        soundEnabled={soundEnabled}
-        onToggleSound={handleToggleSound}
       />
 
       {/* Right Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        className={`flex min-w-0 flex-1 flex-col transition-[padding-left] duration-200 ${
+          sidebarCollapsed ? 'lg:pl-[76px]' : 'lg:pl-[264px]'
+        }`}
+      >
         <Navbar
           activeSection={activeSection}
           onSelectSection={(id) => handleSelectSection(id)}
-          theme={theme}
-          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-          onOpenSearch={() => setSearchOpen(true)}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onOpenChat={() => setChatOpen(true)}
-          soundEnabled={soundEnabled}
-          onToggleSound={handleToggleSound}
         />
 
-        {activeSection === 'home' && <VoiceWaveSpine voiceEnergy={voiceEnergy} />}
-
-        <main id="main-content" key={activeSection} className="animate-section-in min-w-0 flex-1 overflow-x-clip">
+        <main
+          id="main-content"
+          key={activeSection}
+          className="animate-section-in min-w-0 flex-1 overflow-x-clip"
+        >
           {activeSection === 'home' && (
             <>
-              <HeroParticleStage
-                onVoiceEnergyChange={setVoiceEnergy}
-                onSelectSection={handleSelectSection}
-              />
+              <HeroParticleStage onSelectSection={handleSelectSection} />
               <LiveProjectsIndiaMap onSelectSection={handleSelectSection} />
               <InitiativesConstellation />
               <SpeakerBooth
@@ -259,29 +239,33 @@ export default function App() {
             </>
           )}
 
+          {activeSection === 'initiatives' && <InitiativesAchievementsPage />}
+
+          {activeSection === 'partners' && (
+            <PartnershipsPage onSelectSection={handleSelectSection} />
+          )}
+
           {activeSection === 'immersion' && (
             <ImmersionPage onSelectSection={handleSelectSection} />
           )}
 
           {activeSection === 'booth' && (
-            <div className="bg-[#FAF8F4] dark:bg-[#050507]">
+            <div className="bg-slate-50">
               <div className="mx-auto max-w-[1280px] px-4 pt-10 sm:px-6 lg:px-8">
                 <button
                   type="button"
                   onClick={() => handleSelectSection('home')}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-950 dark:text-stone-400 dark:hover:text-[#F5D061]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-700"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Back to Home Lounge</span>
+                  <span>Back to Overview</span>
                 </button>
-                <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-slate-950 text-balance dark:text-white sm:text-5xl">
-                  30-Second Speaker Booth &amp;{' '}
-                  <span className="font-editorial font-normal italic accent-gradient-text">
-                    Voiceprint Studio
-                  </span>
+                <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 text-balance sm:text-5xl">
+                  30-Second Speaker Booth &amp; Voiceprint Studio
                 </h1>
-                <p className="mt-3 max-w-2xl text-base text-slate-600 dark:text-stone-300">
-                  Practice impromptu public speaking free online with real-time speech pacing, filler-word tracking, stage confidence diagnostics, and on-device Voiceprint artwork.
+                <p className="mt-3 max-w-2xl text-base text-slate-600">
+                  Practice impromptu public speaking free online with real-time speech pacing,
+                  filler-word tracking, stage diagnostics, and on-device Voiceprint export.
                 </p>
               </div>
               <SpeakerBooth />
@@ -289,24 +273,22 @@ export default function App() {
           )}
 
           {activeSection === 'streak' && (
-            <div className="bg-[#F3EFE6] dark:bg-[#050507]">
+            <div className="bg-slate-50">
               <div className="mx-auto max-w-[1280px] px-4 pt-10 sm:px-6 lg:px-8">
                 <button
                   type="button"
                   onClick={() => handleSelectSection('home')}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-950 dark:text-stone-400 dark:hover:text-[#F5D061]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-700"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Back to Home Lounge</span>
+                  <span>Back to Overview</span>
                 </button>
-                <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-slate-950 text-balance dark:text-white sm:text-5xl">
-                  Streak Arena &amp;{' '}
-                  <span className="font-editorial font-normal italic accent-gradient-text">
-                    LinkedIn Portfolio Studio
-                  </span>
+                <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 text-balance sm:text-5xl">
+                  Streak Simulator &amp; LinkedIn Portfolio Builder
                 </h1>
-                <p className="mt-3 max-w-2xl text-base text-slate-600 dark:text-stone-300">
-                  Simulate the lock-saved Certificate Streak Ladder and turn your speaking wins into verified LinkedIn portfolio posts.
+                <p className="mt-3 max-w-2xl text-base text-slate-600">
+                  Preview the Certificate Streak Ladder and turn your speaking wins into structured
+                  LinkedIn milestone posts.
                 </p>
               </div>
               <StreakAndPortfolio />
@@ -332,7 +314,7 @@ export default function App() {
 
       <StageConciergeDrawer
         open={chatOpen}
-        onOpenChange={setChatOpen}
+        onClose={() => setChatOpen(false)}
         activeSection={activeSection}
         onSelectSection={(id) => handleSelectSection(id)}
       />

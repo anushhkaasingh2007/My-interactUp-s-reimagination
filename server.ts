@@ -5,16 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { buildJsonLdGraph, normalizeRoute, ROUTE_SEO_CONFIG } from './src/content/seoConfig.ts';
-import {
-  ANNOUNCEMENTS,
-  FAQ_ITEMS,
-  IMPACT_CONTENT,
-  INITIATIVES_LIST,
-  LIVE_PROJECT_TRACKS,
-  PORTAL_FORMS,
-  SITE_LINKS,
-} from './src/content/siteContent.ts';
-import { IMMERSION_HERO, IMMERSION_MIND_GAMES } from './src/content/immersionContent.ts';
+import { buildConciergeKnowledgePrompt } from './src/content/knowledgeBase.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isProd = process.env.NODE_ENV === 'production';
@@ -22,6 +13,8 @@ const PORT = Number(process.env.PORT) || 3000;
 
 const VALID_NAV_SECTIONS = [
   'home',
+  'initiatives',
+  'partners',
   'immersion',
   'booth',
   'gallery',
@@ -34,60 +27,6 @@ const VALID_NAV_SECTIONS = [
   'impact',
   'portal',
 ] as const;
-
-function buildEcosystemSystemPrompt(): string {
-  const initiativesSummary = INITIATIVES_LIST.map(
-    (i) => `- ${i.name} (${i.categoryLabel}, ${i.cost || 'Free'}): ${i.desc}`
-  ).join('\n');
-
-  const projectsSummary = LIVE_PROJECT_TRACKS.map(
-    (p) => `- ${p.title} [${p.status}]: ${p.desc} (Cities: ${p.cities.join(', ')})`
-  ).join('\n');
-
-  const formsSummary = PORTAL_FORMS.map((f) => `- ${f.name}: ${f.desc}`).join('\n');
-  const faqSummary = FAQ_ITEMS.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join('\n');
-  const gamesSummary = IMMERSION_MIND_GAMES.map((g) => g.title).join(', ');
-
-  return `You are the official InteractUp AI Stage Concierge — warm, articulate, encouraging, and grounded strictly in InteractUp's verified ecosystem data.
-
-Mission: Help students, colleges, companies/brands, working professionals, and founders explore InteractUp ("From Silence to Stage"), overcome stage fear, pick the right circle, plan Pan-India Live Projects or corporate competitions, or organize a University Immersion cohort.
-
-Core Verified Facts:
-- Membership: 100% free global public speaking & leadership community (6,000+ community members / 45+ campus chapters across India, plus global online meets).
-- Official links: Team Login (${SITE_LINKS.teamLogin}), Official WhatsApp (${SITE_LINKS.whatsappOfficial}), Direct WhatsApp (+${SITE_LINKS.whatsappNumber}).
-- Signature Tools on this website:
-  1. 'booth': 30-Second Speaker Booth & on-device Voiceprint Studio (practice impromptu speech, get WPM/filler feedback & download Voiceprint PNG).
-  2. 'immersion': ${IMMERSION_HERO.headline} — 2 to 7 day Delhi experiential immersion starting ₹3,000/student/day. Mind Games include: ${gamesSummary}.
-  3. 'streak': Certificate Streak System (progress pauses on loss, never resets) & Viral LinkedIn Portfolio Builder.
-  4. 'matchmaker': 3-question interactive Circle Matchmaker Quiz.
-  5. 'committee': National Core Committee (Tenure 2026-2027) & Executive Privilege Charter.
-  6. 'startup': Builders Startup Launchpad (MVP testing, co-founder matchmaking, pitch deck portal).
-  7. 'nutrients': Mind Nutrients weekly small-group intellectual peer-learning.
-  8. 'gallery': Live Experience Gallery (talks, debate battles, reels, workshops).
-  9. 'announcements': Live milestones & upcoming open sessions (${ANNOUNCEMENTS.map((a) => a.title).join(' | ')}).
-  10. 'impact': ${IMPACT_CONTENT.heroTitle} & verified student testimonials.
-  11. 'portal': Centralized Application Portal with all 9 registration forms.
-
-Initiatives (13+ Ecosystems):
-${initiativesSummary}
-
-Live Projects (45+ Cities):
-${projectsSummary}
-
-Application Portal Forms:
-${formsSummary}
-
-FAQ:
-${faqSummary}
-
-Guidelines:
-- Keep answers concise, crisp, friendly, and practical (usually 2 to 4 short sentences or clear bullet points).
-- Reply in the same language/style the user uses (English, Hindi, or Hinglish).
-- Never invent team credentials, admin passwords, unverified prices, or fake statistics.
-- Always return 1 to 3 relevant 'suggestedSections' IDs from: ${VALID_NAV_SECTIONS.join(', ')} so the user can jump directly to that interactive section.`;
-}
-
-const SYSTEM_INSTRUCTION = buildEcosystemSystemPrompt();
 
 function resolveSiteUrl(req: express.Request): string {
   const configured = process.env.SITE_URL || process.env.APP_URL;
@@ -159,12 +98,28 @@ function injectSeoMeta(template: string, siteUrl: string, pathname: string): str
   return html;
 }
 
+async function generateWithFallback(
+  ai: GoogleGenAI,
+  buildRequest: (model: string, thinkingLevel: ThinkingLevel) => Parameters<GoogleGenAI['models']['generateContent']>[0]
+) {
+  try {
+    return await ai.models.generateContent(buildRequest('gemini-4-hydrogen', ThinkingLevel.LOW));
+  } catch (err) {
+    const status = (err as { status?: number })?.status;
+    const msg = err instanceof Error ? err.message : '';
+    if (status === 503 || status === 429 || /503|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand/i.test(msg)) {
+      return await ai.models.generateContent(buildRequest('gemini-3.5-flash-lite', ThinkingLevel.MINIMAL));
+    }
+    throw err;
+  }
+}
+
 async function startServer() {
   const app = express();
   app.set('trust proxy', true);
   app.use(express.json({ limit: '64kb' }));
 
-  // Server-side Gemini AI Stage Concierge Route
+  // Server-side Stage Concierge Route grounded strictly in knowledgeBase + server date
   app.post('/api/chat', async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
@@ -184,6 +139,9 @@ async function startServer() {
       return;
     }
 
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const groundedSystemInstruction = buildConciergeKnowledgePrompt(todayIso);
+
     const conversationContext = rawHistory
       .slice(-6)
       .filter(
@@ -195,7 +153,9 @@ async function startServer() {
 
     const promptText = `${
       conversationContext ? `Recent conversation:\n${conversationContext}\n\n` : ''
-    }Visitor's current page section: ${activeSection}\nVisitor's question: ${rawMessage}`;
+    }Today's Server Date: ${todayIso}
+Visitor's current page section: ${activeSection}
+Visitor's question: ${rawMessage}`;
 
     try {
       const ai = new GoogleGenAI({
@@ -207,19 +167,24 @@ async function startServer() {
         },
       });
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+      const response = await generateWithFallback(ai, (model, thinkingLevel) => ({
+        model,
         contents: promptText,
         config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          systemInstruction: groundedSystemInstruction,
+          thinkingConfig: { thinkingLevel },
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
             properties: {
               reply: {
                 type: Type.STRING,
-                description: 'Helpful, friendly answer grounded in InteractUp facts.',
+                description: 'Concise factual answer strictly grounded in the Knowledge File.',
+              },
+              showWhatsAppLink: {
+                type: Type.BOOLEAN,
+                description:
+                  'True whenever the Knowledge File lacks the requested answer or no upcoming dates exist after today.',
               },
               suggestedSections: {
                 type: Type.ARRAY,
@@ -227,14 +192,15 @@ async function startServer() {
                 description: '1 to 3 relevant workspace section IDs to jump to.',
               },
             },
-            required: ['reply', 'suggestedSections'],
+            required: ['reply', 'showWhatsAppLink', 'suggestedSections'],
           },
         },
-      });
+      }));
 
       const rawJson = (response.text ?? '').trim();
       const parsed = JSON.parse(rawJson || '{}') as {
         reply?: string;
+        showWhatsAppLink?: boolean;
         suggestedSections?: string[];
       };
 
@@ -246,20 +212,29 @@ async function startServer() {
             .slice(0, 3)
         : [];
 
+      const cleanReply = (
+        parsed.reply ||
+        'I could not find that specific detail on our portal yet. Please connect directly with our team on WhatsApp for live schedules or custom inquiries.'
+      )
+        .replace(/\*\*(.*?)\*\*/g, '$1')
+        .trim();
+
       res.json({
-        reply: parsed.reply || 'How can I help you explore InteractUp today?',
+        reply: cleanReply,
+        showWhatsAppLink: Boolean(parsed.showWhatsAppLink),
         suggestedSections: filteredSections,
+        serverDate: todayIso,
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unable to reach AI Stage Concierge right now.';
+      const message = err instanceof Error ? err.message : 'Unable to reach Stage Concierge right now.';
       console.error('Gemini API error:', err);
       res.status(502).json({
-        error: `AI Stage Concierge error: ${message}`,
+        error: `Stage Concierge error: ${message}`,
       });
     }
   });
 
-  // Server-side Gemini AI Stage Coach Scorecard Route for the 30-Second Speaker Booth
+  // Server-side Stage Coach Scorecard Route for the 30-Second Speaker Booth
   app.post('/api/speech-coach', async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
@@ -288,12 +263,12 @@ async function startServer() {
     if (!transcript) {
       res.status(400).json({
         error:
-          'Add your spoken transcript or 1–2 quick summary lines in the notes box above so the AI Stage Coach can evaluate your speech.',
+          'Add your spoken transcript or 1–2 quick summary lines in the notes box above so Stage Coach can evaluate your speech.',
       });
       return;
     }
 
-    const coachPrompt = `You are an encouraging, sharp public speaking adjudicator inside InteractUp's "From Silence to Stage" 30-Second Speaker Booth (built in the spirit of Mrs. Shweta Shukla's Fluency Chapters and Parliamentary/Turncoat coaching).
+    const coachPrompt = `You are a constructive public speaking adjudicator inside InteractUp's "From Silence to Stage" 30-Second Speaker Booth.
 
 Evaluate this 30-second impromptu speech:
 - Topic: "${topic}"
@@ -301,7 +276,7 @@ Evaluate this 30-second impromptu speech:
 - Pace: ${wpm} WPM | Word Count: ${wordCount} | Filler Words Detected: ${fillerCount}
 - Transcript / Spoken Notes: "${transcript}"
 
-Provide practical, uplifting, concrete coaching focused on Hook (0-5s), Core Point (5-18s), Evidence (18-25s), Stage Close (25-30s), vocal pacing, and next-step practice inside InteractUp.`;
+Provide practical, concrete coaching focused on Hook (0-5s), Core Point (5-18s), Evidence (18-25s), Stage Close (25-30s), vocal pacing, and next-step practice inside InteractUp.`;
 
     try {
       const ai = new GoogleGenAI({
@@ -313,11 +288,11 @@ Provide practical, uplifting, concrete coaching focused on Hook (0-5s), Core Poi
         },
       });
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+      const response = await generateWithFallback(ai, (model, thinkingLevel) => ({
+        model,
         contents: coachPrompt,
         config: {
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          thinkingConfig: { thinkingLevel },
           responseMimeType: 'application/json',
           responseSchema: {
             type: Type.OBJECT,
@@ -328,11 +303,11 @@ Provide practical, uplifting, concrete coaching focused on Hook (0-5s), Core Poi
               },
               hookRating: {
                 type: Type.STRING,
-                description: 'Short label like "8.5/10 · Bold Opening Hook".',
+                description: 'Short label like "8.5/10 · Clear Opening Hook".',
               },
               stagePresence: {
                 type: Type.STRING,
-                description: '2-sentence encouraging stage presence evaluation tailored to the speech.',
+                description: '2-sentence practical stage presence evaluation tailored to the speech.',
               },
               strengths: {
                 type: Type.ARRAY,
@@ -359,7 +334,7 @@ Provide practical, uplifting, concrete coaching focused on Hook (0-5s), Core Poi
             ],
           },
         },
-      });
+      }));
 
       const parsed = JSON.parse((response.text ?? '').trim() || '{}') as {
         clarityScore?: number;
@@ -374,17 +349,17 @@ Provide practical, uplifting, concrete coaching focused on Hook (0-5s), Core Poi
         clarityScore: Math.max(55, Math.min(99, Math.round(Number(parsed.clarityScore) || 82))),
         hookRating: parsed.hookRating || '8/10 · Direct Start',
         stagePresence:
-          parsed.stagePresence || 'Confident momentum! Anchor your opening claim with one vivid example.',
+          parsed.stagePresence || 'Steady delivery! Anchor your opening claim with one concrete example.',
         strengths: Array.isArray(parsed.strengths) ? parsed.strengths.slice(0, 3) : [],
         actionableTips: Array.isArray(parsed.actionableTips) ? parsed.actionableTips.slice(0, 3) : [],
         nextChallengeTopic:
-          parsed.nextChallengeTopic || 'Does silence build louder leaders than constant noise?',
+          parsed.nextChallengeTopic || 'Does structured preparation beat spontaneous confidence in leadership?',
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unable to reach AI Stage Coach right now.';
+      const message = err instanceof Error ? err.message : 'Unable to reach Stage Coach right now.';
       console.error('Gemini speech-coach error:', err);
       res.status(502).json({
-        error: `AI Stage Coach error: ${message}`,
+        error: `Stage Coach error: ${message}`,
       });
     }
   });
@@ -401,6 +376,8 @@ Provide practical, uplifting, concrete coaching focused on Hook (0-5s), Core Poi
     const today = new Date().toISOString().slice(0, 10);
     const urls = [
       { loc: `${siteUrl}/`, priority: '1.0', changefreq: 'weekly' },
+      { loc: `${siteUrl}/initiatives`, priority: '0.9', changefreq: 'weekly' },
+      { loc: `${siteUrl}/partners`, priority: '0.9', changefreq: 'weekly' },
       { loc: `${siteUrl}/booth`, priority: '0.9', changefreq: 'weekly' },
       { loc: `${siteUrl}/immersion.html`, priority: '0.9', changefreq: 'monthly' },
     ];
